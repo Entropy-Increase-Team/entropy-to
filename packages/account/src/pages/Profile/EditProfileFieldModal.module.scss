@@ -54,6 +54,8 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  padding: _.unit(3) _.unit(1) _.unit(1);
+  margin-inline: -#{_.unit(1)};
   gap: _.unit(4);
   margin-bottom: _.unit(6);
 }

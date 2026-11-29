@@ -6,7 +6,6 @@ import {
   type AppearanceLayout,
   type AppearancePreset,
 } from '@logto/schemas';
-import classNames from 'classnames';
 import { useCallback, useMemo } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -18,39 +17,15 @@ import Select from '@/ds-components/Select';
 import Switch from '@/ds-components/Switch';
 import TextInput from '@/ds-components/TextInput';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
-import { uriValidator } from '@/utils/validator';
+import { httpUriValidator } from '@/utils/validator';
 
 import type { SignInExperienceForm } from '../../../types';
 import FormSectionTitle from '../../components/FormSectionTitle';
 
 import BackgroundAndHeroSection from './BackgroundAndHeroSection';
+import PresetSelectorField from './PresetSelectorField';
 import SurfaceAndTypographySection from './SurfaceAndTypographySection';
 import styles from './index.module.scss';
-
-const presetOptions: ReadonlyArray<{
-  value: AppearancePreset;
-  titleKey: 'preset_entropy' | 'preset_classic' | 'preset_minimal';
-  descriptionKey:
-    | 'preset_entropy_description'
-    | 'preset_classic_description'
-    | 'preset_minimal_description';
-}> = [
-  {
-    value: 'entropy',
-    titleKey: 'preset_entropy',
-    descriptionKey: 'preset_entropy_description',
-  },
-  {
-    value: 'classic',
-    titleKey: 'preset_classic',
-    descriptionKey: 'preset_classic_description',
-  },
-  {
-    value: 'minimal',
-    titleKey: 'preset_minimal',
-    descriptionKey: 'preset_minimal_description',
-  },
-];
 
 function AppearanceForm() {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
@@ -59,7 +34,6 @@ function AppearanceForm() {
   } = useCurrentTenantScopes();
   const {
     watch,
-    register,
     setValue,
     control,
     formState: { errors },
@@ -133,7 +107,7 @@ function AppearanceForm() {
   );
 
   const validateOptionalUrl = useCallback(
-    (value?: string) => !value || uriValidator(value) || t('errors.invalid_uri_format'),
+    (value?: string) => !value || httpUriValidator(value) || t('errors.invalid_uri_format'),
     [t]
   );
 
@@ -149,51 +123,14 @@ function AppearanceForm() {
   );
 
   return (
-    <Card>
+    <Card className={styles.formContainer}>
       <FormSectionTitle title="appearance.title" />
 
-      <FormField title="sign_in_exp.appearance.preset">
-        <div className={styles.presetGrid}>
-          {presetOptions.map(({ value, titleKey, descriptionKey }) => {
-            const defaults = appearancePresetDefaults[value];
-            const isSelected = resolved.preset === value;
-
-            return (
-              <button
-                key={value}
-                type="button"
-                disabled={isReadOnly}
-                className={classNames(styles.presetCard, isSelected && styles.selected)}
-                onClick={() => {
-                  handleSelectPreset(value);
-                }}
-              >
-                <div
-                  className={styles.presetSwatch}
-                  style={{ background: defaults.background.lightColor }}
-                >
-                  <span
-                    className={styles.swatchCard}
-                    style={{
-                      background: defaults.surface.lightCardColor,
-                      borderColor: defaults.color.linkColor,
-                    }}
-                  >
-                    <span
-                      className={styles.swatchButton}
-                      style={{ background: defaults.color.primaryColor }}
-                    />
-                  </span>
-                </div>
-                <div className={styles.presetTitle}>{t(`sign_in_exp.appearance.${titleKey}`)}</div>
-                <div className={styles.presetDescription}>
-                  {t(`sign_in_exp.appearance.${descriptionKey}`)}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </FormField>
+      <PresetSelectorField
+        selectedPreset={resolved.preset}
+        isDisabled={isReadOnly}
+        onSelect={handleSelectPreset}
+      />
 
       <FormField title="sign_in_exp.appearance.layout">
         <Controller
@@ -213,50 +150,48 @@ function AppearanceForm() {
         />
       </FormField>
 
-      <div className={styles.twoColumns}>
-        <FormField title="sign_in_exp.appearance.header_alignment">
-          <Controller
-            name="appearance.headerAlignment"
-            control={control}
-            render={({ field: { value, onChange } }) => (
-              <RadioGroup
-                type="small"
-                name="headerAlignment"
-                value={value ?? resolved.headerAlignment}
-                onChange={(nextValue) => {
-                  // eslint-disable-next-line no-restricted-syntax -- fixed union values
-                  onChange(nextValue as AppearanceHeaderAlignment);
-                }}
-              >
-                <Radio value="center" title="sign_in_exp.appearance.align_center" />
-                <Radio value="left" title="sign_in_exp.appearance.align_left" />
-              </RadioGroup>
-            )}
-          />
-        </FormField>
+      <FormField title="sign_in_exp.appearance.header_alignment">
+        <Controller
+          name="appearance.headerAlignment"
+          control={control}
+          render={({ field: { value, onChange } }) => (
+            <RadioGroup
+              type="small"
+              name="headerAlignment"
+              value={value ?? resolved.headerAlignment}
+              onChange={(nextValue) => {
+                // eslint-disable-next-line no-restricted-syntax -- fixed union values
+                onChange(nextValue as AppearanceHeaderAlignment);
+              }}
+            >
+              <Radio value="center" title="sign_in_exp.appearance.align_center" />
+              <Radio value="left" title="sign_in_exp.appearance.align_left" />
+            </RadioGroup>
+          )}
+        />
+      </FormField>
 
-        <FormField title="sign_in_exp.appearance.card_width">
-          <Controller
-            name="appearance.cardWidth"
-            control={control}
-            render={({ field: { value, onChange } }) => (
-              <RadioGroup
-                type="small"
-                name="cardWidth"
-                value={value ?? resolved.cardWidth}
-                onChange={(nextValue) => {
-                  // eslint-disable-next-line no-restricted-syntax -- fixed union values
-                  onChange(nextValue as AppearanceCardWidth);
-                }}
-              >
-                <Radio value="compact" title="sign_in_exp.appearance.width_compact" />
-                <Radio value="default" title="sign_in_exp.appearance.width_default" />
-                <Radio value="wide" title="sign_in_exp.appearance.width_wide" />
-              </RadioGroup>
-            )}
-          />
-        </FormField>
-      </div>
+      <FormField title="sign_in_exp.appearance.card_width">
+        <Controller
+          name="appearance.cardWidth"
+          control={control}
+          render={({ field: { value, onChange } }) => (
+            <RadioGroup
+              type="small"
+              name="cardWidth"
+              value={value ?? resolved.cardWidth}
+              onChange={(nextValue) => {
+                // eslint-disable-next-line no-restricted-syntax -- fixed union values
+                onChange(nextValue as AppearanceCardWidth);
+              }}
+            >
+              <Radio value="compact" title="sign_in_exp.appearance.width_compact" />
+              <Radio value="default" title="sign_in_exp.appearance.width_default" />
+              <Radio value="wide" title="sign_in_exp.appearance.width_wide" />
+            </RadioGroup>
+          )}
+        />
+      </FormField>
 
       <FormField title="sign_in_exp.appearance.top_bar">
         <div className={styles.stack}>
@@ -290,16 +225,34 @@ function AppearanceForm() {
               />
               <div className={styles.twoColumns}>
                 <FormField title="sign_in_exp.appearance.top_bar_home_url">
-                  <TextInput
-                    placeholder="https://"
-                    error={errors.appearance?.topBar?.homeUrl?.message}
-                    {...register('appearance.topBar.homeUrl', { validate: validateOptionalUrl })}
+                  <Controller
+                    name="appearance.topBar.homeUrl"
+                    control={control}
+                    rules={{ validate: validateOptionalUrl }}
+                    render={({ field: { value, onChange } }) => (
+                      <TextInput
+                        placeholder="https://"
+                        value={value ?? ''}
+                        error={errors.appearance?.topBar?.homeUrl?.message}
+                        onChange={onChange}
+                      />
+                    )}
                   />
                 </FormField>
                 <FormField title="sign_in_exp.appearance.top_bar_home_label">
-                  <TextInput
-                    placeholder={t('sign_in_exp.appearance.top_bar_home_label_placeholder')}
-                    {...register('appearance.topBar.homeLabel', { maxLength: 40 })}
+                  <Controller
+                    name="appearance.topBar.homeLabel"
+                    control={control}
+                    rules={{ maxLength: 40 }}
+                    render={({ field: { value, onChange } }) => (
+                      <TextInput
+                        maxLength={40}
+                        placeholder={t('sign_in_exp.appearance.top_bar_home_label_placeholder')}
+                        value={value ?? ''}
+                        error={Boolean(errors.appearance?.topBar?.homeLabel)}
+                        onChange={onChange}
+                      />
+                    )}
                   />
                 </FormField>
               </div>

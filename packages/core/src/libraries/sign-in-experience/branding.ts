@@ -43,3 +43,20 @@ export const mergeInstanceBrandingFallbacks = (branding: Branding): Branding => 
 
 export const resolveInstanceSupportEmail = (supportEmail: Nullable<string>): Nullable<string> =>
   supportEmail ?? (EnvSet.values.brandSupportEmail || null);
+
+export const resolveBrandDisplayName = (
+  branding: Branding | undefined,
+  fallback: string
+): string => {
+  const configuredBrandName = branding?.brandName?.trim();
+  if (configuredBrandName) {
+    return configuredBrandName;
+  }
+
+  const envBrandName = process.env.BRAND_NAME?.trim();
+  if (envBrandName) {
+    return envBrandName;
+  }
+
+  return fallback;
+};

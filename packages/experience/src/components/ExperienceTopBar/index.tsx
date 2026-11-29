@@ -1,6 +1,7 @@
 import { Theme, type ResolvedAppearance } from '@logto/schemas';
 import classNames from 'classnames';
 import { useCallback, useContext } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import PageContext from '@/Providers/PageContextProvider/PageContext';
 import { saveUserThemePreference } from '@/Providers/SettingsProvider/use-theme';
@@ -107,7 +108,44 @@ const TopBarBrand = ({
   return content;
 };
 
+const getThemeToggleLabels = (
+  language: string,
+  theme: Theme
+): { ariaLabel: string; title: string } => {
+  const normalized = language.toLowerCase();
+  const isLightNext = theme === Theme.Dark;
+
+  if (normalized.startsWith('zh-hk') || normalized.startsWith('zh-tw')) {
+    return isLightNext
+      ? { ariaLabel: '切換至淺色模式', title: '淺色模式' }
+      : { ariaLabel: '切換至深色模式', title: '深色模式' };
+  }
+
+  if (normalized.startsWith('zh')) {
+    return isLightNext
+      ? { ariaLabel: '切换至浅色模式', title: '浅色模式' }
+      : { ariaLabel: '切换至深色模式', title: '深色模式' };
+  }
+
+  if (normalized.startsWith('ja')) {
+    return isLightNext
+      ? { ariaLabel: 'ライトモードに切り替え', title: 'ライト' }
+      : { ariaLabel: 'ダークモードに切り替え', title: 'ダーク' };
+  }
+
+  if (normalized.startsWith('ko')) {
+    return isLightNext
+      ? { ariaLabel: '라이트 모드로 전환', title: '라이트' }
+      : { ariaLabel: '다크 모드로 전환', title: '다크' };
+  }
+
+  return isLightNext
+    ? { ariaLabel: 'Switch to light theme', title: 'Light' }
+    : { ariaLabel: 'Switch to dark theme', title: 'Dark' };
+};
+
 const ExperienceTopBar = ({ resolvedAppearance, className }: Props) => {
+  const { i18n } = useTranslation();
   const { experienceSettings, theme, setTheme, isPreview } = useContext(PageContext);
 
   const handleToggleTheme = useCallback(() => {
@@ -138,6 +176,7 @@ const ExperienceTopBar = ({ resolvedAppearance, className }: Props) => {
   const safeHomeUrl = getSafeHttpUrl(resolvedAppearance.topBar.homeUrl);
   const homeLabel = resolvedAppearance.topBar.homeLabel?.trim();
   const showThemeToggle = isDarkModeEnabled && resolvedAppearance.topBar.showThemeToggle;
+  const themeLabels = getThemeToggleLabels(i18n.language, theme);
 
   if (!logoUrl && !brandName && !safeHomeUrl && !showThemeToggle) {
     return null;
@@ -164,8 +203,8 @@ const ExperienceTopBar = ({ resolvedAppearance, className }: Props) => {
             <button
               type="button"
               className={styles.themeToggle}
-              aria-label={theme === Theme.Dark ? 'Switch to light theme' : 'Switch to dark theme'}
-              title={theme === Theme.Dark ? 'Light' : 'Dark'}
+              aria-label={themeLabels.ariaLabel}
+              title={themeLabels.title}
               onClick={handleToggleTheme}
             >
               {theme === Theme.Dark ? <SunIcon /> : <MoonIcon />}

@@ -77,6 +77,7 @@ Each social identity provider could have their own variant on OIDC standard prot
 | idTokenVerificationConfig           | IdTokenVerificationConfig           | True      |
 | authRequestOptionalConfig | AuthRequestOptionalConfig | False     |
 | customConfig                        | Record<string, string>              | False     |
+| enablePkce                          | boolean                             | False     |
 
 
 | AuthRequestOptionalConfig properties | Type   | Required |

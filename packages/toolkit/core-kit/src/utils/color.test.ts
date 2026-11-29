@@ -32,7 +32,8 @@ describe('color utilities', () => {
     expect(explicit.foreground).toBe('#f8fafc');
   });
 
-  it('keeps generateDarkColor backward compatible', () => {
+  it('keeps generateDarkColor backward compatible and inverts near-black monochrome primaries', () => {
     expect(generateDarkColor('#6139F6')).toBe('#8768F8');
+    expect(generateDarkColor('#14171C')).toBe('#F5F7FA');
   });
 });

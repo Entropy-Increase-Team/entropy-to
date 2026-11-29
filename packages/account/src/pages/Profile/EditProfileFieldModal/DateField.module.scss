@@ -19,7 +19,7 @@
   color: var(--color-type-primary);
 
   &.active {
-    border-color: var(--color-brand-default);
+    border-color: var(--color-ring, var(--color-brand-default));
     box-shadow: 0 0 0 3px var(--color-overlay-brand-focused);
   }
 

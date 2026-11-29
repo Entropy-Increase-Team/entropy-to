@@ -7,7 +7,7 @@ import ColorPicker from '@/ds-components/ColorPicker';
 import FormField from '@/ds-components/FormField';
 import Select from '@/ds-components/Select';
 import TextInput from '@/ds-components/TextInput';
-import { uriValidator } from '@/utils/validator';
+import { httpUriValidator } from '@/utils/validator';
 
 import type { SignInExperienceForm } from '../../../types';
 
@@ -21,13 +21,12 @@ type Props = {
 function BackgroundAndHeroSection({ resolved, isDarkModeEnabled }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const {
-    register,
     control,
     formState: { errors },
   } = useFormContext<SignInExperienceForm>();
 
   const validateOptionalUrl = useCallback(
-    (value?: string) => !value || uriValidator(value) || t('errors.invalid_uri_format'),
+    (value?: string) => !value || httpUriValidator(value) || t('errors.invalid_uri_format'),
     [t]
   );
 
@@ -89,20 +88,34 @@ function BackgroundAndHeroSection({ resolved, isDarkModeEnabled }: Props) {
       {resolved.background.type === 'image' && (
         <div className={styles.twoColumns}>
           <FormField title="sign_in_exp.appearance.bg_image_url">
-            <TextInput
-              placeholder="https://"
-              error={errors.appearance?.background?.imageUrl?.message}
-              {...register('appearance.background.imageUrl', { validate: validateOptionalUrl })}
+            <Controller
+              name="appearance.background.imageUrl"
+              control={control}
+              rules={{ validate: validateOptionalUrl }}
+              render={({ field: { value, onChange } }) => (
+                <TextInput
+                  placeholder="https://"
+                  value={value ?? ''}
+                  error={errors.appearance?.background?.imageUrl?.message}
+                  onChange={onChange}
+                />
+              )}
             />
           </FormField>
           {isDarkModeEnabled && (
             <FormField title="sign_in_exp.appearance.bg_dark_image_url">
-              <TextInput
-                placeholder="https://"
-                error={errors.appearance?.background?.darkImageUrl?.message}
-                {...register('appearance.background.darkImageUrl', {
-                  validate: validateOptionalUrl,
-                })}
+              <Controller
+                name="appearance.background.darkImageUrl"
+                control={control}
+                rules={{ validate: validateOptionalUrl }}
+                render={({ field: { value, onChange } }) => (
+                  <TextInput
+                    placeholder="https://"
+                    value={value ?? ''}
+                    error={errors.appearance?.background?.darkImageUrl?.message}
+                    onChange={onChange}
+                  />
+                )}
               />
             </FormField>
           )}
@@ -114,38 +127,84 @@ function BackgroundAndHeroSection({ resolved, isDarkModeEnabled }: Props) {
           <div className={styles.subSectionTitle}>{t('sign_in_exp.appearance.hero_section')}</div>
           <div className={styles.twoColumns}>
             <FormField title="sign_in_exp.appearance.hero_badge">
-              <TextInput
-                placeholder={t('sign_in_exp.appearance.hero_badge_placeholder')}
-                {...register('appearance.hero.badge', { maxLength: 40 })}
+              <Controller
+                name="appearance.hero.badge"
+                control={control}
+                rules={{ maxLength: 40 }}
+                render={({ field: { value, onChange } }) => (
+                  <TextInput
+                    maxLength={40}
+                    placeholder={t('sign_in_exp.appearance.hero_badge_placeholder')}
+                    value={value ?? ''}
+                    error={Boolean(errors.appearance?.hero?.badge)}
+                    onChange={onChange}
+                  />
+                )}
               />
             </FormField>
             <FormField title="sign_in_exp.appearance.hero_title">
-              <TextInput
-                placeholder={t('sign_in_exp.appearance.hero_title_placeholder')}
-                {...register('appearance.hero.title', { maxLength: 80 })}
+              <Controller
+                name="appearance.hero.title"
+                control={control}
+                rules={{ maxLength: 80 }}
+                render={({ field: { value, onChange } }) => (
+                  <TextInput
+                    maxLength={80}
+                    placeholder={t('sign_in_exp.appearance.hero_title_placeholder')}
+                    value={value ?? ''}
+                    error={Boolean(errors.appearance?.hero?.title)}
+                    onChange={onChange}
+                  />
+                )}
               />
             </FormField>
           </div>
           <FormField title="sign_in_exp.appearance.hero_description">
-            <TextInput
-              placeholder={t('sign_in_exp.appearance.hero_description_placeholder')}
-              {...register('appearance.hero.description', { maxLength: 240 })}
+            <Controller
+              name="appearance.hero.description"
+              control={control}
+              rules={{ maxLength: 240 }}
+              render={({ field: { value, onChange } }) => (
+                <TextInput
+                  maxLength={240}
+                  placeholder={t('sign_in_exp.appearance.hero_description_placeholder')}
+                  value={value ?? ''}
+                  error={Boolean(errors.appearance?.hero?.description)}
+                  onChange={onChange}
+                />
+              )}
             />
           </FormField>
           <div className={styles.twoColumns}>
             <FormField title="sign_in_exp.appearance.hero_image_url">
-              <TextInput
-                placeholder="https://"
-                error={errors.appearance?.hero?.imageUrl?.message}
-                {...register('appearance.hero.imageUrl', { validate: validateOptionalUrl })}
+              <Controller
+                name="appearance.hero.imageUrl"
+                control={control}
+                rules={{ validate: validateOptionalUrl }}
+                render={({ field: { value, onChange } }) => (
+                  <TextInput
+                    placeholder="https://"
+                    value={value ?? ''}
+                    error={errors.appearance?.hero?.imageUrl?.message}
+                    onChange={onChange}
+                  />
+                )}
               />
             </FormField>
             {isDarkModeEnabled && (
               <FormField title="sign_in_exp.appearance.hero_dark_image_url">
-                <TextInput
-                  placeholder="https://"
-                  error={errors.appearance?.hero?.darkImageUrl?.message}
-                  {...register('appearance.hero.darkImageUrl', { validate: validateOptionalUrl })}
+                <Controller
+                  name="appearance.hero.darkImageUrl"
+                  control={control}
+                  rules={{ validate: validateOptionalUrl }}
+                  render={({ field: { value, onChange } }) => (
+                    <TextInput
+                      placeholder="https://"
+                      value={value ?? ''}
+                      error={errors.appearance?.hero?.darkImageUrl?.message}
+                      onChange={onChange}
+                    />
+                  )}
                 />
               </FormField>
             )}

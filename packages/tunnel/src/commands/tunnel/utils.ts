@@ -16,6 +16,7 @@ import { type LogtoResponseHandler } from './types.js';
 
 export const createProxy = (targetUrl: string, onProxyResponse?: OnProxyEvent['proxyRes']) => {
   const hasResponseHandler = Boolean(onProxyResponse);
+  const parsedTargetUrl = trySafe(() => new URL(targetUrl));
   return createProxyMiddleware({
     target: targetUrl,
     changeOrigin: true,
@@ -27,6 +28,9 @@ export const createProxy = (targetUrl: string, onProxyResponse?: OnProxyEvent['p
             // Disable potential `zstd` compression since it's not supported by http-proxy-middleware
             // https://github.com/chimurai/http-proxy-middleware/issues/1070
             proxyRequest.setHeader('Accept-Encoding', 'gzip, deflate, br');
+            if (parsedTargetUrl && proxyRequest.getHeader('origin')) {
+              proxyRequest.setHeader('Origin', parsedTargetUrl.origin);
+            }
           },
           proxyRes: onProxyResponse,
           error: (error) => {
@@ -207,6 +211,21 @@ export const createStaticFileProxy =
  * Note: the `issuer` and `jwks_uri` properties in the `/oidc/.well-known` response should not be replaced,
  * even they also contain the Logto endpoint URI.
  */
+export const rewriteEndpointPrefix = (urlValue: string, fromUrl: URL, toUrl: URL): string => {
+  const fromBase = fromUrl.href.endsWith('/') ? fromUrl.href.slice(0, -1) : fromUrl.href;
+  const toBase = toUrl.href.endsWith('/') ? toUrl.href.slice(0, -1) : toUrl.href;
+
+  if (urlValue === fromBase) {
+    return toUrl.href.endsWith('/') && fromUrl.href.endsWith('/') ? `${toBase}/` : toBase;
+  }
+
+  if (urlValue.startsWith(`${fromBase}/`)) {
+    return `${toBase}${urlValue.slice(fromBase.length)}`;
+  }
+
+  return urlValue;
+};
+
 export const createLogtoResponseHandler = async ({
   proxyResponse,
   request,
@@ -218,7 +237,11 @@ export const createLogtoResponseHandler = async ({
   const { location } = proxyResponse.headers;
   if (location) {
     // eslint-disable-next-line @silverhand/fp/no-mutation
-    proxyResponse.headers.location = location.replace(logtoEndpointUrl.href, tunnelServiceUrl.href);
+    proxyResponse.headers.location = rewriteEndpointPrefix(
+      location,
+      logtoEndpointUrl,
+      tunnelServiceUrl
+    );
   }
 
   void responseInterceptor(async (responseBuffer, proxyResponse) => {
@@ -245,7 +268,7 @@ export const createLogtoResponseHandler = async ({
         const updatedEntries: Array<[string, unknown]> = Object.entries(jsonData).map(
           ([key, value]) => {
             if ((key === 'redirectTo' || key.endsWith('_endpoint')) && typeof value === 'string') {
-              return [key, value.replace(logtoEndpointUrl.href, tunnelServiceUrl.href)];
+              return [key, rewriteEndpointPrefix(value, logtoEndpointUrl, tunnelServiceUrl)];
             }
             return [key, value];
           }

@@ -26,7 +26,7 @@
 
 .highlight {
   margin-inline-start: _.unit(1);
-  color: var(--color-brand-default);
+  color: var(--color-type-link, var(--color-brand-default));
 }
 
 .resendButton {
@@ -35,7 +35,7 @@
   padding: 0;
   margin-inline-start: _.unit(1);
   font: var(--font-body-2);
-  color: var(--color-brand-default);
+  color: var(--color-type-link, var(--color-brand-default));
   cursor: pointer;
 
   &:disabled {

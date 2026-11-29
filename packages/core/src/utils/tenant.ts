@@ -25,8 +25,10 @@ const isEndpointOf = (current: URL, endpoint: URL) => {
   );
 };
 
+const escapeRegExp = (value: string) => value.replaceAll(/[$()*+.?[\\\]^{|}]/g, '\\$&');
+
 const matchDomainBasedTenantId = (pattern: URL, url: URL) => {
-  const toMatch = pattern.hostname.replace('*', '([^.]*)');
+  const toMatch = `^${escapeRegExp(pattern.hostname).replaceAll('\\*', '([^.]*)')}$`;
   const matchedId = new RegExp(toMatch).exec(url.hostname)?.[1];
 
   if (!matchedId || matchedId === '*') {

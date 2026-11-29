@@ -6,11 +6,57 @@ type Props = {
   readonly className?: string;
 };
 
-const blockedTagNames = new Set(['script', 'iframe', 'object', 'embed', 'form', 'base', 'meta']);
-const urlAttributeNames = new Set(['href', 'src', 'xlink:href', 'formaction']);
-const unsafeUrlSchemePattern = /^(?:javascript|vbscript|data\s*:\s*text\/html)/i;
+const blockedTagNames = new Set([
+  'script',
+  'iframe',
+  'object',
+  'embed',
+  'applet',
+  'form',
+  'base',
+  'meta',
+  'link',
+  'style',
+  'svg',
+  'math',
+  'template',
+]);
 
-const sanitizeCustomHtml = (rawHtml: string): string => {
+const urlAttributeNames = new Set([
+  'href',
+  'src',
+  'xlink:href',
+  'formaction',
+  'action',
+  'poster',
+  'srcset',
+]);
+
+const isSafeUrlValue = (rawValue: string): boolean => {
+  const trimmed = rawValue.replaceAll(/[\p{Cc}]+/gu, '').trim();
+  if (
+    trimmed.length === 0 ||
+    trimmed.startsWith('#') ||
+    (trimmed.startsWith('/') && !trimmed.startsWith('//'))
+  ) {
+    return true;
+  }
+
+  try {
+    const { protocol } = new URL(trimmed, 'https://placeholder.local');
+    return ['https:', 'http:', 'mailto:', 'tel:'].includes(protocol);
+  } catch {
+    return false;
+  }
+};
+
+const isSafeSrcsetValue = (rawValue: string): boolean =>
+  rawValue
+    .split(',')
+    .map((candidate) => candidate.trim().split(/\s+/)[0] ?? '')
+    .every((urlPart) => isSafeUrlValue(urlPart));
+
+export const sanitizeCustomHtml = (rawHtml: string): string => {
   const document = new DOMParser().parseFromString(rawHtml, 'text/html');
 
   for (const element of document.body.querySelectorAll('*')) {
@@ -21,12 +67,19 @@ const sanitizeCustomHtml = (rawHtml: string): string => {
 
     for (const attribute of element.attributes) {
       const attributeName = attribute.name.toLowerCase();
-      const normalizedValue = attribute.value.replaceAll(/[\p{Cc}\s]+/gu, '');
-      if (
-        attributeName.startsWith('on') ||
-        (urlAttributeNames.has(attributeName) && unsafeUrlSchemePattern.test(normalizedValue))
-      ) {
+      if (attributeName.startsWith('on') || attributeName === 'srcdoc') {
         element.removeAttribute(attribute.name);
+        continue;
+      }
+
+      if (urlAttributeNames.has(attributeName)) {
+        const isSafe =
+          attributeName === 'srcset'
+            ? isSafeSrcsetValue(attribute.value)
+            : isSafeUrlValue(attribute.value);
+        if (!isSafe) {
+          element.removeAttribute(attribute.name);
+        }
       }
     }
   }

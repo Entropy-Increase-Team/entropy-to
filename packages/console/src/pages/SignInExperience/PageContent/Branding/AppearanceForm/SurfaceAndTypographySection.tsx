@@ -1,4 +1,5 @@
 import {
+  isSafeFontFamilyList,
   type AppearanceCardRadius,
   type AppearanceControlRadius,
   type AppearanceFontPreset,
@@ -14,7 +15,7 @@ import FormField from '@/ds-components/FormField';
 import Select from '@/ds-components/Select';
 import Switch from '@/ds-components/Switch';
 import TextInput from '@/ds-components/TextInput';
-import { uriValidator } from '@/utils/validator';
+import { httpsUriValidator } from '@/utils/validator';
 
 import type { SignInExperienceForm } from '../../../types';
 
@@ -28,13 +29,18 @@ type Props = {
 function SurfaceAndTypographySection({ resolved, isDarkModeEnabled }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const {
-    register,
     control,
     formState: { errors },
   } = useFormContext<SignInExperienceForm>();
 
-  const validateOptionalUrl = useCallback(
-    (value?: string) => !value || uriValidator(value) || t('errors.invalid_uri_format'),
+  const validateOptionalHttpsUrl = useCallback(
+    (value?: string) => !value || httpsUriValidator(value) || t('errors.invalid_uri_format'),
+    [t]
+  );
+
+  const validateCustomFontFamily = useCallback(
+    (value?: string) =>
+      !value || isSafeFontFamilyList(value) || t('errors.invalid_parameters_format'),
     [t]
   );
 
@@ -180,19 +186,37 @@ function SurfaceAndTypographySection({ resolved, isDarkModeEnabled }: Props) {
       {resolved.typography.fontPreset === 'custom' && (
         <div className={styles.twoColumns}>
           <FormField title="sign_in_exp.appearance.custom_font_family">
-            <TextInput
-              placeholder="'Plus Jakarta Sans', sans-serif"
-              error={errors.appearance?.typography?.customFontFamily?.message}
-              {...register('appearance.typography.customFontFamily', { maxLength: 120 })}
+            <Controller
+              name="appearance.typography.customFontFamily"
+              control={control}
+              rules={{ maxLength: 120, validate: validateCustomFontFamily }}
+              render={({ field: { value, onChange } }) => (
+                <TextInput
+                  maxLength={120}
+                  placeholder="'Plus Jakarta Sans', sans-serif"
+                  value={value ?? ''}
+                  error={
+                    errors.appearance?.typography?.customFontFamily?.message ??
+                    Boolean(errors.appearance?.typography?.customFontFamily)
+                  }
+                  onChange={onChange}
+                />
+              )}
             />
           </FormField>
           <FormField title="sign_in_exp.appearance.custom_font_stylesheet_url">
-            <TextInput
-              placeholder="https://fonts.googleapis.com/css2?..."
-              error={errors.appearance?.typography?.customFontStylesheetUrl?.message}
-              {...register('appearance.typography.customFontStylesheetUrl', {
-                validate: validateOptionalUrl,
-              })}
+            <Controller
+              name="appearance.typography.customFontStylesheetUrl"
+              control={control}
+              rules={{ validate: validateOptionalHttpsUrl }}
+              render={({ field: { value, onChange } }) => (
+                <TextInput
+                  placeholder="https://fonts.googleapis.com/css2?..."
+                  value={value ?? ''}
+                  error={errors.appearance?.typography?.customFontStylesheetUrl?.message}
+                  onChange={onChange}
+                />
+              )}
             />
           </FormField>
         </div>

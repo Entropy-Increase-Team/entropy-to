@@ -188,29 +188,49 @@ export default function initOidc(
       : findPersonalApiScopes(clientId, userId, indicator);
   };
 
-  const shouldRestrictToConsentedOrganizations = async ({
+  const resolveConsentStageScopeContext = async ({
     treatAsCimdClient,
     hasConsentResult,
+    isConsentPromptRequested,
+    requestsOrganizationsScope,
     existingGrantId,
   }: {
     treatAsCimdClient: boolean;
     hasConsentResult: boolean;
+    isConsentPromptRequested: boolean;
+    requestsOrganizationsScope: boolean;
     existingGrantId: string | undefined;
   }) => {
+    const grant = existingGrantId ? await oidc.Grant.find(existingGrantId) : undefined;
+    const grantHasOrganizationsScope = Boolean(
+      grant?.getOIDCScope().split(' ').includes(UserScope.Organizations)
+    );
+
     if (treatAsCimdClient) {
-      return false;
+      return {
+        includeOrganizationScopes: true,
+        restrictToConsentedOrganizations: false,
+      };
     }
 
     if (hasConsentResult) {
-      return true;
+      return {
+        includeOrganizationScopes: requestsOrganizationsScope || grantHasOrganizationsScope,
+        restrictToConsentedOrganizations: true,
+      };
     }
 
-    if (!existingGrantId) {
-      return false;
+    if (isConsentPromptRequested) {
+      return {
+        includeOrganizationScopes: requestsOrganizationsScope || grantHasOrganizationsScope,
+        restrictToConsentedOrganizations: false,
+      };
     }
 
-    const grant = await oidc.Grant.find(existingGrantId);
-    return Boolean(grant?.getOIDCScope().split(' ').includes(UserScope.Organizations));
+    return {
+      includeOrganizationScopes: requestsOrganizationsScope || grantHasOrganizationsScope,
+      restrictToConsentedOrganizations: grantHasOrganizationsScope,
+    };
   };
 
   /**
@@ -226,16 +246,22 @@ export default function initOidc(
     userId,
     indicator,
     organizationId,
+    includeOrganizationScopes,
     restrictToConsentedOrganizations,
   }: {
     clientId: string;
     userId: string | undefined;
     indicator: string;
     organizationId: string | undefined;
+    includeOrganizationScopes: boolean;
     restrictToConsentedOrganizations: boolean;
   }) => {
     if (!userId) {
       return [];
+    }
+
+    if (!organizationId && !includeOrganizationScopes) {
+      return findPersonalApiScopes(clientId, userId, indicator);
     }
 
     const targetOrganizations = restrictToConsentedOrganizations
@@ -261,6 +287,8 @@ export default function initOidc(
     organizationId,
     route,
     hasConsentResult,
+    isConsentPromptRequested,
+    requestsOrganizationsScope,
     existingGrantId,
   }: {
     indicator: string;
@@ -269,6 +297,8 @@ export default function initOidc(
     organizationId: string | undefined;
     route: string | undefined;
     hasConsentResult: boolean;
+    isConsentPromptRequested: boolean;
+    requestsOrganizationsScope: boolean;
     existingGrantId: string | undefined;
   }): Promise<Pick<ResourceServer, 'accessTokenFormat' | 'jwt' | 'accessTokenTTL' | 'scope'>> => {
     const resourceServer = await findResource(queries, indicator);
@@ -302,16 +332,19 @@ export default function initOidc(
       }
 
       if (!isReservedResource(indicator)) {
+        const scopeContext = await resolveConsentStageScopeContext({
+          treatAsCimdClient,
+          hasConsentResult,
+          isConsentPromptRequested,
+          requestsOrganizationsScope,
+          existingGrantId,
+        });
         const resolvedScopes = await findConsentStageApiScopes({
           clientId,
           userId,
           indicator,
           organizationId,
-          restrictToConsentedOrganizations: await shouldRestrictToConsentedOrganizations({
-            treatAsCimdClient,
-            hasConsentResult,
-            existingGrantId,
-          }),
+          ...scopeContext,
         });
 
         return {
@@ -431,17 +464,48 @@ export default function initOidc(
           ctx.body = logoutSource.replace('${form}', form);
         },
         async postLogoutSuccessSource(ctx) {
+          ctx.set(
+            'Content-Security-Policy',
+            "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' https: http: data:; base-uri 'none'; form-action 'none'"
+          );
           // eslint-disable-next-line no-restricted-syntax -- detect if i18n is available in the context @see {koaI18next middleware}
           const i18n = 'i18n' in ctx ? (ctx.i18n as i18n) : i18next;
           const sie = await trySafe(queries.signInExperiences.findDefaultSignInExperience());
-          const footerBranding = resolveFooterBranding(sie?.branding, sie?.hideLogtoBranding);
-          const brandName = sie?.branding.brandName ?? EnvSet.values.brandName;
-          const favicon = sie?.branding.favicon ?? (EnvSet.values.brandFaviconUrl || undefined);
-          const faviconTag = favicon
-            ? `<link rel="icon" href="${escapeHtmlAttributeValue(favicon)}" />`
+          const selfHostedSubscription = EnvSet.values.isCloud
+            ? undefined
+            : await trySafe(subscription.getSelfHostedSubscription());
+          const canHideLogtoBranding =
+            Boolean(sie?.hideLogtoBranding) &&
+            (EnvSet.values.isCloud || Boolean(selfHostedSubscription?.quota.hideLogtoBranding));
+          const footerBranding = resolveFooterBranding(sie?.branding, canHideLogtoBranding);
+          const rawFavicon = sie?.branding.favicon ?? (EnvSet.values.brandFaviconUrl || undefined);
+          const safeFavicon = trySafe(() => {
+            if (!rawFavicon) {
+              return;
+            }
+            const { protocol } = new URL(rawFavicon);
+            return protocol === 'https:' || protocol === 'http:' ? rawFavicon : undefined;
+          });
+          const faviconTag = safeFavicon
+            ? `<link rel="icon" href="${escapeHtmlAttributeValue(safeFavicon)}" />`
             : '';
           const message = i18n.t<string, I18nKey>('oidc.logout_success');
-          const title = brandName ? `${message} - ${brandName}` : message;
+          const title = 'Sign Out';
+
+          const buildFooterLogoHtml = (): string | undefined => {
+            const lightLogo = footerBranding.logoUrl ?? footerBranding.darkLogoUrl;
+            if (!lightLogo) {
+              return;
+            }
+
+            if (footerBranding.darkLogoUrl && footerBranding.logoUrl) {
+              return `<picture><source media="(prefers-color-scheme: dark)" srcset="${escapeHtmlAttributeValue(
+                footerBranding.darkLogoUrl
+              )}" /><img src="${escapeHtmlAttributeValue(lightLogo)}" alt="" /></picture>`;
+            }
+
+            return `<img src="${escapeHtmlAttributeValue(lightLogo)}" alt="" />`;
+          };
 
           const buildFooterHtml = (): string => {
             if (footerBranding.mode === 'hidden') {
@@ -449,9 +513,9 @@ export default function initOidc(
             }
 
             if (footerBranding.mode === 'custom') {
+              const logoHtml = buildFooterLogoHtml();
               const parts = conditionalArray<string>(
-                footerBranding.logoUrl &&
-                  `<img src="${escapeHtmlAttributeValue(footerBranding.logoUrl)}" alt="" />`,
+                logoHtml,
                 footerBranding.text &&
                   (footerBranding.linkUrl
                     ? `<a href="${escapeHtmlAttributeValue(footerBranding.linkUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtmlAttributeValue(footerBranding.text)}</a>`
@@ -498,10 +562,15 @@ export default function initOidc(
         // Disable the auto use of authorization_code granted resource feature
         useGrantedResource: () => false,
         getResourceServerInfo: async (ctx, indicator) => {
-          const { client, params, session, entities, route, result } = ctx.oidc;
+          const { client, params, prompts, session, entities, route, result } = ctx.oidc;
           const userId = session?.accountId ?? entities.Account?.accountId;
           const organizationId =
             typeof params?.organization_id === 'string' ? params.organization_id : undefined;
+          const isConsentPromptRequested = Boolean(prompts.has('consent'));
+          const requestsOrganizationsScope =
+            typeof params?.scope === 'string'
+              ? params.scope.split(/\s+/).includes(UserScope.Organizations)
+              : true;
 
           return getResourceServerInfoCore({
             indicator,
@@ -510,6 +579,8 @@ export default function initOidc(
             organizationId,
             route,
             hasConsentResult: Boolean(result?.consent),
+            isConsentPromptRequested,
+            requestsOrganizationsScope,
             existingGrantId: conditional(client && session?.grantIdFor(client.clientId)),
           });
         },

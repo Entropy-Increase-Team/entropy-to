@@ -51,4 +51,8 @@ fi
 echo Tar the package
 repo_dir="$(basename "$PWD")"
 cd ..
-tar -czf /tmp/logto.tar.gz "$repo_dir"
+if tar --version 2>/dev/null | grep -qi 'gnu'; then
+  tar --transform="flags=rS;s|^${repo_dir}|logto|" -czf /tmp/logto.tar.gz -- "$repo_dir"
+else
+  tar -s "|^${repo_dir}|logto|" -czf /tmp/logto.tar.gz -- "$repo_dir"
+fi

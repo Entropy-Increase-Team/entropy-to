@@ -32,6 +32,6 @@ body {
 }
 
 :global(body.desktop) {
-  --max-width: 400px;
+  --max-width: var(--card-inner-width, 384px);
   background: var(--color-bg-float-base);
 }

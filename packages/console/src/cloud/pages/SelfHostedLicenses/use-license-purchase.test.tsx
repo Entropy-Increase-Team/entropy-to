@@ -31,7 +31,7 @@ jest.mock('@/cloud/hooks/use-self-hosted-licenses', () => ({
 jest.mock('@/consts/env', () => ({ isCloud: true, isDevFeaturesEnabled: true }));
 jest.mock('@/components/Region', () => ({ defaultRegionName: 'US' }));
 jest.mock('@/hooks/use-billing-customer-choice', () => ({
-  useBillingCustomerChoice: () => ({ chooseBillingCustomer: async () => ({}) }),
+  useCustomerChoice: () => ({ chooseCustomer: async () => ({}) }),
 }));
 jest.mock('@/components/FeatureTag', () => ({
   CombinedAddOnAndFeatureTag: () => null,

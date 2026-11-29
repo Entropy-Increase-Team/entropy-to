@@ -212,7 +212,9 @@ export const requestTokenEndpoint = async ({
     }
     case TokenEndpointAuthMethod.ClientSecretPost: {
       return postTokenEndpoint({
-        form: tokenRequestBody,
+        form: Object.fromEntries(
+          Object.entries(tokenRequestBody).filter(([key]) => !clientCredentialSnakeKeys.has(key))
+        ),
       });
     }
   }

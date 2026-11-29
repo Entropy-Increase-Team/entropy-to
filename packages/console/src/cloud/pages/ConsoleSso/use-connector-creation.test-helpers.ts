@@ -24,7 +24,7 @@ jest.mock('@/cloud/hooks/use-cloud-api', () => ({
   toastResponseError: jest.fn(),
 }));
 jest.mock('@/hooks/use-billing-customer-choice', () => ({
-  useBillingCustomerChoice: () => ({ chooseBillingCustomer: mockChooseBillingCustomer }),
+  useCustomerChoice: () => ({ chooseCustomer: mockChooseBillingCustomer }),
 }));
 jest.mock('@/hooks/use-current-user', () => ({
   __esModule: true,

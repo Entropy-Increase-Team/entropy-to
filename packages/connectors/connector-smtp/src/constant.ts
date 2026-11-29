@@ -254,6 +254,7 @@ export const defaultMetadata: ConnectorMetadata = {
       type: ConnectorConfigFormItemType.Json,
       required: false,
       isConfidential: true,
+      defaultValue: {},
       description:
         'Optional DKIM signing configuration (`domainName`, `keySelector`, `privateKey`).',
     },

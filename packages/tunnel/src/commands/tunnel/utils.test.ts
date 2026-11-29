@@ -257,4 +257,36 @@ describe('Tunnel utils', () => {
       expect(response.status).toBe(404);
     });
   });
+
+  describe('rewriteEndpointPrefix()', () => {
+    it('rewrites upstream Logto location prefix without mutating iss query parameter on RP callbacks', async () => {
+      const { rewriteEndpointPrefix } = await import('./utils.js');
+      const logtoEndpointUrl = new URL('https://tenant.logto.app/');
+      const tunnelServiceUrl = new URL('http://localhost:9000/');
+
+      expect(
+        rewriteEndpointPrefix(
+          'https://rp.example.com/callback?code=abc&iss=https://tenant.logto.app/oidc',
+          logtoEndpointUrl,
+          tunnelServiceUrl
+        )
+      ).toBe('https://rp.example.com/callback?code=abc&iss=https://tenant.logto.app/oidc');
+
+      expect(
+        rewriteEndpointPrefix(
+          'https://tenant.logto.app/sign-in?app_id=demo',
+          logtoEndpointUrl,
+          tunnelServiceUrl
+        )
+      ).toBe('http://localhost:9000/sign-in?app_id=demo');
+
+      expect(
+        rewriteEndpointPrefix(
+          'https://example.com/auth/oidc/token',
+          new URL('https://example.com/auth'),
+          tunnelServiceUrl
+        )
+      ).toBe('http://localhost:9000/oidc/token');
+    });
+  });
 });

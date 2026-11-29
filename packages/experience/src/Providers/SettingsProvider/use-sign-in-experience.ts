@@ -1,3 +1,4 @@
+import { Theme } from '@logto/schemas';
 import { useContext, useEffect } from 'react';
 
 import PageContext from '@/Providers/PageContextProvider/PageContext';
@@ -16,9 +17,7 @@ const useSignInExperience = () => {
       const [settings] = await Promise.all([getSignInExperienceSettings(), initI18n()]);
 
       // Ensure theme is set before page rendering with new settings to avoid page flashing
-      if (settings.color.isDarkModeEnabled) {
-        setTheme(getPreferredTheme());
-      }
+      setTheme(settings.color.isDarkModeEnabled ? getPreferredTheme() : Theme.Light);
 
       // Init the page settings and render the page content
       setExperienceSettings(settings);

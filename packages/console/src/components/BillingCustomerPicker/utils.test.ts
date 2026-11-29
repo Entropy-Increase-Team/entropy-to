@@ -1,6 +1,6 @@
 import { type BillingCustomer } from '@/cloud/types/router';
 
-import { defaultBillingChoice, newBillingCustomer, toCustomerChoice } from './utils';
+import { defaultCustomerChoice, newCustomerOption, toCustomerChoice } from './utils';
 
 const customer = (customerId: string, isDefault: boolean): BillingCustomer => ({
   customerId,
@@ -10,13 +10,13 @@ const customer = (customerId: string, isDefault: boolean): BillingCustomer => ({
 
 const customers = [customer('cus_default', true), customer('cus_other', false)];
 
-describe('defaultBillingChoice', () => {
+describe('defaultCustomerChoice', () => {
   it('preselects the default Customer', () => {
-    expect(defaultBillingChoice(customers)).toBe('cus_default');
+    expect(defaultCustomerChoice(customers)).toBe('cus_default');
   });
 
   it('preselects a new account when the list has no default', () => {
-    expect(defaultBillingChoice([customer('cus_other', false)])).toBe(newBillingCustomer);
+    expect(defaultCustomerChoice([customer('cus_other', false)])).toBe(newCustomerOption);
   });
 });
 
@@ -30,6 +30,6 @@ describe('toCustomerChoice', () => {
   });
 
   it('asks for a new Customer', () => {
-    expect(toCustomerChoice('cus_default', newBillingCustomer)).toEqual({ newCustomer: true });
+    expect(toCustomerChoice('cus_default', newCustomerOption)).toEqual({ newCustomer: true });
   });
 });

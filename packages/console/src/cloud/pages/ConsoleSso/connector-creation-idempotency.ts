@@ -1,6 +1,10 @@
 import { SsoProviderName } from '@logto/schemas';
 import { z } from 'zod';
 
+const stripeCustomerIdRegex = /^cus_[\w-]+$/;
+/** Expire abandoned recovery entries after 24 hours so stale identifiers do not linger in Web Storage. */
+export const pendingConnectorCreationTtlMs = 24 * 60 * 60 * 1000;
+
 const pendingConnectorCreationGuard = z.object({
   key: z.string().min(1),
   providerName: z.nativeEnum(SsoProviderName),
@@ -9,26 +13,39 @@ const pendingConnectorCreationGuard = z.object({
   subscriptionId: z.string().optional(),
   checkoutKey: z.string().optional(),
   /**
-   * The billing Customer choice sent with every Checkout request for `checkoutKey`; `{}` means the
-   * default Customer. Saved before the first request, so a retry never asks again or sends another.
+   * The Stripe Customer choice sent with every Checkout request for `checkoutKey`; `{}` means the
+   * default Customer. Validated to an opaque `cus_…` identifier before persisting.
    */
   customerChoice: z
     .object({
-      customerId: z.string().min(1).optional(),
+      customerId: z.string().regex(stripeCustomerIdRegex).optional(),
       newCustomer: z.literal(true).optional(),
     })
     .optional(),
   sessionId: z.string().optional(),
 });
+
+const storedPendingConnectorCreationEnvelopeGuard = z.object({
+  data: pendingConnectorCreationGuard,
+  expiresAt: z.number(),
+});
+
 export type PendingConnectorCreation = z.infer<typeof pendingConnectorCreationGuard>;
 
-/** Persist recovery before any billing or connector write. */
+/** Persist recovery before any Checkout or connector write. */
 export const savePendingConnectorCreation = (
   userId: string,
   operation: PendingConnectorCreation
 ) => {
-  localStorage.setItem(getPendingConnectorCreationStorageKey(userId), JSON.stringify(operation));
-  return operation;
+  const validated = pendingConnectorCreationGuard.parse(operation);
+  localStorage.setItem(
+    getPendingConnectorCreationStorageKey(userId),
+    JSON.stringify({
+      data: validated,
+      expiresAt: Date.now() + pendingConnectorCreationTtlMs,
+    })
+  );
+  return validated;
 };
 
 export const getPendingConnectorCreationStorageKey = (userId: string) =>
@@ -41,8 +58,17 @@ export const readPendingConnectorCreation = (userId: string) => {
     if (!stored) {
       return;
     }
-    const result = pendingConnectorCreationGuard.safeParse(JSON.parse(stored));
-    return result.success ? result.data : undefined;
+    const parsed: unknown = JSON.parse(stored);
+    const enveloped = storedPendingConnectorCreationEnvelopeGuard.safeParse(parsed);
+    if (enveloped.success) {
+      if (Date.now() > enveloped.data.expiresAt) {
+        clearPendingConnectorCreation(userId);
+        return;
+      }
+      return enveloped.data.data;
+    }
+    const legacy = pendingConnectorCreationGuard.safeParse(parsed);
+    return legacy.success ? legacy.data : undefined;
   } catch {}
 };
 

@@ -41,6 +41,20 @@ export const defaultConsoleFavicon =
       '</svg>'
   );
 
+const toSafeHttpUrl = (value?: string): string => {
+  const trimmed = value?.trim();
+  if (!trimmed) {
+    return '';
+  }
+
+  try {
+    const { protocol } = new URL(trimmed);
+    return protocol === 'https:' || protocol === 'http:' ? trimmed : '';
+  } catch {
+    return '';
+  }
+};
+
 const fetchConsoleBranding = async (url: string): Promise<ConsoleBranding> => {
   const response = await fetch(url);
   if (!response.ok) {
@@ -52,11 +66,11 @@ const fetchConsoleBranding = async (url: string): Promise<ConsoleBranding> => {
 
   return {
     brandName: brandName && brandName.length > 0 ? brandName : defaultConsoleBranding.brandName,
-    logoUrl: data.logoUrl?.trim() ?? '',
-    darkLogoUrl: data.darkLogoUrl?.trim() ?? '',
-    faviconUrl: data.faviconUrl?.trim() ?? '',
-    websiteUrl: data.websiteUrl?.trim() ?? '',
-    docsUrl: data.docsUrl?.trim() ?? '',
+    logoUrl: toSafeHttpUrl(data.logoUrl),
+    darkLogoUrl: toSafeHttpUrl(data.darkLogoUrl),
+    faviconUrl: toSafeHttpUrl(data.faviconUrl),
+    websiteUrl: toSafeHttpUrl(data.websiteUrl),
+    docsUrl: toSafeHttpUrl(data.docsUrl),
     supportEmail: data.supportEmail?.trim() ?? '',
   };
 };

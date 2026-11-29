@@ -11,7 +11,7 @@ import { GlobalRoute, TenantsContext } from '@/contexts/TenantsProvider';
 import { createLocalCheckoutSession } from '@/utils/checkout';
 import { dropLeadingSlash } from '@/utils/url';
 
-import { useBillingCustomerChoice } from './use-billing-customer-choice';
+import { useCustomerChoice } from './use-billing-customer-choice';
 import useTenantPathname from './use-tenant-pathname';
 
 type SubscribeProps = {
@@ -36,7 +36,7 @@ const useSubscribe = () => {
     useContext(SubscriptionDataContext);
 
   const { getUrl } = useTenantPathname();
-  const { chooseBillingCustomer } = useBillingCustomerChoice();
+  const { chooseCustomer } = useCustomerChoice();
   const [isSubscribeLoading, setIsSubscribeLoading] = useState(false);
 
   /** Opens Stripe Checkout; resolves to `false` when it did not, e.g. the user cancelled. */
@@ -64,9 +64,7 @@ const useSubscribe = () => {
     ).href;
 
     try {
-      const customerChoice = await chooseBillingCustomer(
-        tenantId ? currentSubscription : undefined
-      );
+      const customerChoice = await chooseCustomer(tenantId ? currentSubscription : undefined);
 
       if (!customerChoice) {
         return false;

@@ -39,7 +39,7 @@ it('creates a new intention with its persisted idempotency key', async () => {
   await expect(
     continueConnectorCreation('alice', saved, getApi, {
       restartExpired: true,
-      chooseBillingCustomer,
+      chooseCustomer: chooseBillingCustomer,
     })
   ).resolves.toMatchObject({ status: 'created', id: 'connector-one' });
   expect(getApi).toHaveBeenCalledTimes(1);
@@ -55,7 +55,7 @@ it('keeps legacy included recovery for explicit cleanup instead of guessing its 
   await expect(
     continueConnectorCreation('alice', saved, getApi, {
       restartExpired: true,
-      chooseBillingCustomer,
+      chooseCustomer: chooseBillingCustomer,
     })
   ).rejects.toThrow('Unable to resume this creation. Start over to continue.');
   expect(api.post).not.toHaveBeenCalled();
@@ -70,7 +70,7 @@ it('does not start a new Checkout when a saved personal subscription cannot crea
   await expect(
     continueConnectorCreation('alice', saved, getApi, {
       restartExpired: true,
-      chooseBillingCustomer,
+      chooseCustomer: chooseBillingCustomer,
     })
   ).rejects.toThrow('Unable to resume this creation. Start over to continue.');
   expect(api.post).toHaveBeenCalledTimes(1);
@@ -88,7 +88,7 @@ it('replays a lost Enterprise creation response with the same funding and creati
   await expect(
     continueConnectorCreation('alice', saved, getApi, {
       restartExpired: true,
-      chooseBillingCustomer,
+      chooseCustomer: chooseBillingCustomer,
     })
   ).rejects.toThrow('Network failed');
   const recovered = readPendingConnectorCreation('alice');
@@ -98,7 +98,7 @@ it('replays a lost Enterprise creation response with the same funding and creati
   }
   await continueConnectorCreation('alice', recovered, getApi, {
     restartExpired: true,
-    chooseBillingCustomer,
+    chooseCustomer: chooseBillingCustomer,
   });
   expect(getApi.mock.calls).toEqual([[saved.key], [saved.key]]);
   expect(api.post.mock.calls).toEqual(

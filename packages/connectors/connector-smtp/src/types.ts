@@ -149,11 +149,17 @@ export const smtpConfigGuard = z.object({
    * See https://nodemailer.com/dkim/.
    */
   dkim: z
-    .object({
-      domainName: z.string(),
-      keySelector: z.string(),
-      privateKey: z.string(),
-    })
+    .union([
+      z.object({
+        domainName: z.string(),
+        keySelector: z.string(),
+        privateKey: z.string(),
+      }),
+      z
+        .object({})
+        .strict()
+        .transform((): undefined => undefined),
+    ])
     .optional(),
 });
 

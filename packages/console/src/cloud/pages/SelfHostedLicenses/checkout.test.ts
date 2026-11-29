@@ -3,7 +3,7 @@ import type Client from '@withtyped/client';
 import { ResponseError } from '@withtyped/client';
 
 import { cancelPurchase, PurchaseTimeoutError, startPurchase, waitForActivation } from './checkout';
-import { readPendingPurchase, savePendingPurchase } from './purchase-storage';
+import { pendingPurchaseTtlMs, readPendingPurchase, savePendingPurchase } from './purchase-storage';
 
 // Jest's CommonJS resolver needs a virtual module for the ESM-only client package.
 jest.mock(
@@ -277,5 +277,23 @@ describe('waitForActivation', () => {
       { status: 'expired' }
     );
     expect(readPendingPurchase('alice')?.sessionId).toBe('session-two');
+  });
+
+  it('rejects non-Stripe customerId values and expires abandoned purchases after TTL', () => {
+    expect(() =>
+      savePendingPurchase('alice', {
+        key: 'saved-key',
+        customerChoice: { customerId: 'raw-billing-string' },
+      })
+    ).toThrow();
+
+    jest.useFakeTimers();
+    savePendingPurchase('alice', {
+      key: 'saved-key',
+      customerChoice: { customerId: 'cus_valid123' },
+    });
+    expect(readPendingPurchase('alice')?.customerChoice).toEqual({ customerId: 'cus_valid123' });
+    jest.advanceTimersByTime(pendingPurchaseTtlMs + 1);
+    expect(readPendingPurchase('alice')).toBeUndefined();
   });
 });

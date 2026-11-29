@@ -44,8 +44,21 @@
         var override = (typeof ssr === 'object' && ssr !== null && ssr.signInExperience)
           ? ssr.signInExperience.theme
           : undefined;
-        var preferred = (sessionTheme === 'dark' || sessionTheme === 'light')
-          ? sessionTheme
+        var resolvedSessionTheme;
+        if (sessionTheme === 'dark' || sessionTheme === 'light') {
+          resolvedSessionTheme = (override === 'dark' || override === 'light') ? undefined : sessionTheme;
+        } else if (sessionTheme) {
+          try {
+            var parsedSession = JSON.parse(sessionTheme);
+            var currentOverride = (override === 'dark' || override === 'light') ? override : null;
+            if (parsedSession && (parsedSession.theme === 'dark' || parsedSession.theme === 'light')
+              && parsedSession.override === currentOverride) {
+              resolvedSessionTheme = parsedSession.theme;
+            }
+          } catch (parseError) { /* noop */ }
+        }
+        var preferred = resolvedSessionTheme
+          ? resolvedSessionTheme
           : ((override === 'dark' || override === 'light')
             ? override
             : (prefersDark ? 'dark' : 'light'));

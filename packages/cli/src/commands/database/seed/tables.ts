@@ -93,7 +93,7 @@ const lifecycleNames: readonly string[] = Object.freeze([
 export const createTables = async (
   connection: DatabaseTransactionConnection,
   encryptBaseRole: boolean
-): Promise<{ password: string }> => {
+): Promise<{ password: string; hasBaseRolePassword: boolean }> => {
   const tableDirectory = getPathInModule('@logto/schemas', 'tables');
   const directoryFiles = await readdir(tableDirectory);
   const tableFiles = directoryFiles.filter((file) => file.endsWith('.sql'));
@@ -146,7 +146,7 @@ export const createTables = async (
 
   await runLifecycleQuery('after_all', { database });
 
-  return { password };
+  return { password, hasBaseRolePassword: password.length > 0 };
 };
 
 export const seedTables = async (

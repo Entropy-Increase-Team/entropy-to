@@ -36,7 +36,10 @@ const checkoutError = (code: string) =>
 const api = { get: jest.fn(), post: jest.fn(), delete: jest.fn() };
 const getApi = jest.fn(() => api as unknown as Client<typeof consoleSsoRouter>);
 const chooseBillingCustomer = jest.fn();
-const options = (restartExpired: boolean) => ({ restartExpired, chooseBillingCustomer });
+const options = (restartExpired: boolean) => ({
+  restartExpired,
+  chooseCustomer: chooseBillingCustomer,
+});
 const operation: PendingConnectorCreation = {
   key: 'creation-key',
   providerName: SsoProviderName.OIDC,

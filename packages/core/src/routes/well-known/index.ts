@@ -23,7 +23,7 @@ const pickNonEmpty = (primary?: Nullable<string>, fallback?: string): string => 
 
 export default function wellKnownRoutes<T extends AnonymousRouter>(
   router: T,
-  { libraries, queries, id: tenantId }: TenantContext
+  { libraries, queries, id: tenantId, withDefaultTenant }: TenantContext
 ) {
   const { accountCenter: accountCenterApiGuard } = getAccountCenterApiGuards();
   const {
@@ -123,7 +123,13 @@ export default function wellKnownRoutes<T extends AnonymousRouter>(
       status: 200,
     }),
     async (ctx, next) => {
-      const signInExperience = await trySafe(findDefaultSignInExperience());
+      const signInExperience = await trySafe(
+        !EnvSet.values.isMultiTenancy && tenantId === adminTenantId
+          ? withDefaultTenant(async (defaultTenant) =>
+              defaultTenant.queries.signInExperiences.findDefaultSignInExperience()
+            )
+          : findDefaultSignInExperience()
+      );
       const storedBranding = signInExperience?.branding;
       const {
         brandName: envBrandName,

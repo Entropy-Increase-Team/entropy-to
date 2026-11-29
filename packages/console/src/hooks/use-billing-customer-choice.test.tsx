@@ -2,7 +2,7 @@ import { render, renderHook } from '@testing-library/react';
 
 import { type BillingCustomer, type Subscription } from '@/cloud/types/router';
 
-import { useBillingCustomerChoice } from './use-billing-customer-choice';
+import { useCustomerChoice } from './use-billing-customer-choice';
 
 const mockGet = jest.fn();
 const mockShow = jest.fn();
@@ -31,11 +31,11 @@ const customer = (customerId: string, isDefault: boolean): BillingCustomer => ({
 });
 
 const choose = async (tenantSubscription?: Pick<Subscription, 'hasBillingCustomer'>) => {
-  const { result } = renderHook(() => useBillingCustomerChoice());
-  return result.current.chooseBillingCustomer(tenantSubscription);
+  const { result } = renderHook(() => useCustomerChoice());
+  return result.current.chooseCustomer(tenantSubscription);
 };
 
-describe('useBillingCustomerChoice', () => {
+describe('useCustomerChoice', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGet.mockResolvedValue([customer('cus_default', true)]);
