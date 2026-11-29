@@ -1,4 +1,5 @@
 import {
+  signInExperienceAppearanceGuard,
   type Branding,
   type Color,
   type FooterBranding,
@@ -47,6 +48,59 @@ const pruneEmptyRecord = <T extends Record<string, unknown>>(value?: T): Partial
   // eslint-disable-next-line no-restricted-syntax -- keys and values come directly from Partial<T>
   return Object.fromEntries(entries) as Partial<T>;
 };
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/**
+ * Read the field schemas of an object schema, looking through `optional` / `nullable` wrappers.
+ * Uses the public `unwrap()` / `shape` members rather than `instanceof`, since `@logto/schemas` may
+ * resolve its own copy of zod.
+ */
+const getObjectShape = (schema: unknown): Record<string, unknown> | undefined => {
+  if (!isRecord(schema)) {
+    return;
+  }
+
+  if ('shape' in schema && isRecord(schema.shape)) {
+    return schema.shape;
+  }
+
+  if ('unwrap' in schema && typeof schema.unwrap === 'function') {
+    const inner: unknown = schema.unwrap();
+    return getObjectShape(inner);
+  }
+};
+
+const fillShapeKeys = (shape: Record<string, unknown>, value: unknown): Record<string, unknown> => {
+  const record = isRecord(value) ? value : {};
+
+  return {
+    ...record,
+    ...Object.fromEntries(
+      Object.entries(shape).map(([key, schema]) => {
+        const nestedShape = getObjectShape(schema);
+        return [key, nestedShape ? fillShapeKeys(nestedShape, record[key]) : record[key]];
+      })
+    ),
+  };
+};
+
+/**
+ * Give every appearance field an own key before the value becomes the form default.
+ *
+ * The appearance form registers fields such as `appearance.topBar.enabled`. React Hook Form then
+ * adds that key to the form values, even when its value is `undefined`, and compares the form
+ * values with the defaults by their keys. Defaults without those keys make the form dirty right
+ * after it loads, which disables the live preview and shows the unsaved-changes prompt for no edit.
+ * The keys come from {@link signInExperienceAppearanceGuard}, so new fields are covered as well, and
+ * {@link sanitizeAppearanceForSubmit} drops the empty ones again before saving.
+ */
+export const normalizeAppearanceForForm = (
+  appearance?: SignInExperienceAppearance
+): SignInExperienceAppearance =>
+  // eslint-disable-next-line no-restricted-syntax -- only adds `undefined` keys and empty sections that the guard allows
+  fillShapeKeys(signInExperienceAppearanceGuard.shape, appearance) as SignInExperienceAppearance;
 
 export const sanitizeAppearanceForSubmit = (
   appearance?: SignInExperienceAppearance

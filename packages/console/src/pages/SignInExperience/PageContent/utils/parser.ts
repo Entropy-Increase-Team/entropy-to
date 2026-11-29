@@ -19,12 +19,13 @@ import {
 } from '../../types';
 
 import {
+  normalizeAppearanceForForm,
   sanitizeAppearanceForSubmit,
   sanitizeBrandingForSubmit,
   sanitizeColorForSubmit,
 } from './branding-parser';
 
-export { sanitizeAppearanceForSubmit } from './branding-parser';
+export { normalizeAppearanceForForm, sanitizeAppearanceForSubmit } from './branding-parser';
 
 /**
  * For backward compatibility,
@@ -173,7 +174,7 @@ export const sieFormDataParser = {
         ...branding,
         footerBranding: resolveFooterBranding(branding, rest.hideLogtoBranding),
       },
-      appearance,
+      appearance: normalizeAppearanceForForm(appearance),
       passkeySignIn: {
         enabled: false,
         showPasskeyButton: true,

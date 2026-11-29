@@ -354,6 +354,43 @@ describe('sign-in experience parser', () => {
     });
   });
 
+  it('gives every appearance and branding text field an own key so a loaded form is not dirty', () => {
+    const formData = sieFormDataParser.fromSignInExperience(mockSignInExperience);
+
+    // React Hook Form compares form values with defaults by key, so `undefined` keys matter here.
+    expect(Object.keys(formData.appearance)).toEqual(
+      expect.arrayContaining(['preset', 'layout', 'headerAlignment', 'cardWidth', 'topBar'])
+    );
+    expect(Object.keys(formData.appearance.topBar ?? {})).toEqual(
+      expect.arrayContaining(['enabled', 'showThemeToggle', 'homeUrl', 'homeLabel'])
+    );
+    expect(Object.keys(formData.appearance.motion ?? {})).toEqual(
+      expect.arrayContaining(['reduced', 'errorShake'])
+    );
+    expect(formData.branding).toMatchObject({ brandName: '', tagline: '', adaptiveLogo: false });
+
+    const payload = sieFormDataParser.toSignInExperience(formData);
+    expect(payload.appearance).toStrictEqual({});
+    expect(payload.branding).not.toHaveProperty('brandName');
+    expect(payload.branding).not.toHaveProperty('tagline');
+    expect(payload.branding).not.toHaveProperty('adaptiveLogo');
+  });
+
+  it('keeps configured appearance values when filling empty sections', () => {
+    const formData = sieFormDataParser.fromSignInExperience({
+      ...mockSignInExperience,
+      appearance: { preset: 'entropy', topBar: { enabled: true } },
+    });
+
+    expect(formData.appearance.preset).toBe('entropy');
+    expect(formData.appearance.topBar).toEqual({ enabled: true });
+    expect(formData.appearance.motion).toEqual({});
+    expect(sieFormDataParser.toSignInExperience(formData).appearance).toStrictEqual({
+      preset: 'entropy',
+      topBar: { enabled: true },
+    });
+  });
+
   it('should throw on invalid primary sign-up identifiers', () => {
     expect(() =>
       sieFormDataParser.fromSignInExperience({

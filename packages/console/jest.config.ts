@@ -1,5 +1,12 @@
 import type { Config } from '@jest/types';
 
+/**
+ * Billing and license tests build fixtures from UTC timestamps and assert the formatted calendar
+ * date, so pin the zone instead of depending on the machine the suite runs on. Jest workers inherit
+ * this from the main process, which loads the config before spawning them.
+ */
+process.env.TZ = 'UTC';
+
 const config: Config.InitialOptions = {
   roots: ['<rootDir>/src'],
   testEnvironment: 'jsdom',

@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 import { conditional, conditionalString } from '@silverhand/essentials';
 import { type Page } from 'puppeteer';
@@ -175,13 +177,16 @@ export const uploadMetadataXml = async (page: Page) => {
     throw new Error('File input element is not found.');
   }
 
-  const metadataFilePath = './metadata.xml';
+  // `uploadFile` only hands the path to the file input; the page reads the file afterwards. Keep
+  // the file in its own temporary directory instead of deleting it right away, which made the read
+  // fail with `NotFoundError` whenever the browser was slower than the deletion.
+  const metadataFilePath = path.join(
+    fs.mkdtempSync(path.join(os.tmpdir(), 'logto-sso-metadata-')),
+    'metadata.xml'
+  );
   fs.writeFileSync(metadataFilePath, metadataXml);
 
   await fileInputElement.uploadFile(metadataFilePath);
-
-  // Delete the mock file
-  fs.unlinkSync(metadataFilePath);
 };
 
 export const findModalFooterButton = async (isButtonDisabled = false) => {

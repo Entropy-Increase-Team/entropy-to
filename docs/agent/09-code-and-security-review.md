@@ -226,3 +226,14 @@
    - **外部 IdP 回调隔离**：`handleSearchParametersData` 在 `/callback/*` 外部回跳路由立即早退，防止上游第三方平台附带的 `app_id` / `organization_id` / `ui_locales` 污染 `sessionStorage` 导致会话校验失败。
    - **社交登录防连点竞态与布局优化**：`SocialSignInList` 与 `SocialLinkButton` 在跳转加载期间禁用重复点击（防止并发覆盖服务端 `codeVerifier` 与前端 `state`），修正加载态样式类名与无图标文本居中偏移。
    - **Console RHF 开关初始值与响应式布局**：`initFormData` 对缺省的 `Switch` 配置项初始化为布尔默认值（修复因 `removeFalsyValues` 剔除 `false` 导致的表单脏状态卡死）；`Switch` 补齐 `var(--color-white)`、`:focus-visible` 键盘焦点环与窄屏防挤压属性；`Connectors/Guide` 增加 `100dvh` 与 `<= 768px` 纵向响应式堆叠。
+
+---
+
+## 八、CI 回归与 CodeQL 告警复核台账（`3f8a33464` 之后）
+
+1. **CodeQL 5 项高危告警复核**：`js/incomplete-sanitization`（`utils/tenant.ts` 通配符域名正则改为转义 + 首尾锚定、`env-set/utils.ts` 改为 `replaceAll`）、`js/clear-text-logging`（`cli db seed --encrypt-base-role` 不再打印基础角色密码；该角色为 `NOLOGIN`，不打印不影响使用）、`js/clear-text-storage-of-sensitive-data`（Console 自托管许可证购买与 SSO 连接器创建的 `localStorage` 恢复记录仅保存 `cus_…` 格式 ID 并附带 24 小时过期）均已核实为真实修复。
+2. **[H-04 补强] 登录页 `customContent` 改用 DOMPurify**：原手写 `DOMParser` 净化器在遍历 live `NamedNodeMap` 时边删边迭代，相邻的第二个 `on*` 事件属性会被跳过（`<img onerror=… onload=…>` 保留 `onload`），且无法防御浏览器重解析造成的 mXSS（如 `<noscript>`）。现由独立 DOMPurify 实例净化，额外禁用表单控件（防止在真实登录表单旁伪造密码框）、`style`/`template`/`noscript` 等标签，链接仅允许 `http(s)`/`mailto`/`tel`/相对地址，`target=_blank` 自动补 `rel="noopener noreferrer"`。
+3. **Console 品牌表单加载即 dirty（白标引入的回归）**：`appearance.*`、`branding.brandName`/`tagline` 以及仅暗色模式下注册的 `branding.adaptiveLogo` 在 `defaultValues` 中没有自有键，RHF 注册字段后表单值多出这些键，`deepEqual` 按键数比较即判定 `isDirty = true`，导致 Live preview 按钮被禁用、未保存提示误弹（CI `sign-in-preview › check the live preview` 超时）。修复：`normalizeAppearanceForForm` 依据 `signInExperienceAppearanceGuard` 的 zod shape 为全部字段补齐自有键，`emptyBranding` 补齐文本字段与 `adaptiveLogo: false`；提交时原有的 `sanitize*` / `removeFalsyValues` 会再剔除空值，保存数据不变。SIE、应用级与组织级品牌表单同步修复。
+   - **规则补充（同 `console/CONVENTION.md` 的 RHF 铁律）**：凡是会被 `register` / `Controller` 注册的字段（含条件渲染字段），`defaultValues` 中必须存在同名自有键，否则表单会在无编辑时变脏。
+4. **测试稳定性**：`packages/console/jest.config.ts` 固定 `TZ=UTC`（计费/许可证用例按 UTC 断言日期，非 UTC 机器必失败）；集成测试 `uploadMetadataXml` 不再在 `uploadFile` 后立即删除临时文件（浏览器读取晚于删除时报 `NotFoundError`）。
+5. **已知偶发**：开启 dev features 时 `hook.trigger.organization` 按路由键收集 Webhook，持久化队列重试的迟到投递可能被当作下一个用例的结果；单独运行稳定通过，CI 尚未复现。

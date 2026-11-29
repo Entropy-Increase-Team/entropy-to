@@ -2,7 +2,10 @@ import { generateDarkColor } from '@logto/core-kit';
 import { defaultPrimaryColor, type Organization } from '@logto/schemas';
 
 import { type Option } from '@/ds-components/Select/MultiSelect';
-import { sanitizeAppearanceForSubmit } from '@/pages/SignInExperience/PageContent/utils/parser';
+import {
+  normalizeAppearanceForForm,
+  sanitizeAppearanceForSubmit,
+} from '@/pages/SignInExperience/PageContent/utils/parser';
 import { emptyBranding } from '@/types/sign-in-experience';
 import { removeFalsyValues } from '@/utils/object';
 
@@ -23,7 +26,7 @@ export const normalizeData = (
     ...emptyBranding,
     ...data.branding,
   },
-  appearance: data.appearance,
+  appearance: normalizeAppearanceForForm(data.appearance),
   color: {
     primaryColor: data.color.primaryColor ?? defaultPrimaryColor,
     darkPrimaryColor: data.color.darkPrimaryColor ?? generateDarkColor(defaultPrimaryColor),
