@@ -12,6 +12,11 @@ concurrency:
 jobs:
   update-metadata:
     runs-on: ubuntu-latest
+    # Labels and assignees are written through the issues API. Grant only what this job needs
+    # instead of relying on the repository default token permissions, which are read-only here.
+    permissions:
+      issues: write
+      pull-requests: write
 
     steps:
       - name: Add labels
