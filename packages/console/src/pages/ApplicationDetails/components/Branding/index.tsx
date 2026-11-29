@@ -21,6 +21,7 @@ import Switch from '@/ds-components/Switch';
 import TextInput from '@/ds-components/TextInput';
 import useApi from '@/hooks/use-api';
 import useDocumentationUrl from '@/hooks/use-documentation-url';
+import { normalizeAppearanceForForm } from '@/pages/SignInExperience/PageContent/utils/parser';
 import { emptyBranding } from '@/types/sign-in-experience';
 import { trySubmitSafe } from '@/utils/form';
 import { uriValidator } from '@/utils/validator';
@@ -46,7 +47,7 @@ function Branding({ application, isActive }: Props) {
       isBrandingEnabled: application.isThirdParty,
       branding: emptyBranding,
       color: {},
-      appearance: {},
+      appearance: normalizeAppearanceForForm(),
     },
   });
 
@@ -100,7 +101,7 @@ function Branding({ application, isActive }: Props) {
     reset({
       ...data,
       branding: { ...emptyBranding, ...data.branding },
-      appearance: data.appearance,
+      appearance: normalizeAppearanceForForm(data.appearance),
       isBrandingEnabled: application.isThirdParty
         ? true
         : Object.keys(data.branding).length > 0 ||

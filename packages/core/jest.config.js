@@ -1,3 +1,10 @@
+/**
+ * Date-based tests such as the dashboard counts build fixtures in UTC, so pin the zone instead of
+ * depending on the machine the suite runs on. Jest workers inherit this from the main process,
+ * which loads the config before spawning them.
+ */
+process.env.TZ = 'UTC';
+
 /** @type {import('jest').Config} */
 const config = {
   transform: {},

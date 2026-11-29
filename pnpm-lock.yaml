@@ -4905,6 +4905,9 @@ importers:
       date-fns:
         specifier: ^2.29.3
         version: 2.29.3
+      dompurify:
+        specifier: ^3.4.17
+        version: 3.4.17
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)

@@ -1,3 +1,4 @@
+import createDOMPurify from 'dompurify';
 import { useLocation } from 'react-router-dom';
 
 import { useSieMethods } from '@/hooks/use-sie';
@@ -6,86 +7,56 @@ type Props = {
   readonly className?: string;
 };
 
-const blockedTagNames = new Set([
-  'script',
+/**
+ * Elements that must never render inside the sign-in page, even when DOMPurify would otherwise
+ * keep them: active content, document-level overrides, and form controls that could be used to
+ * phish credentials next to the real sign-in form.
+ */
+const forbiddenTags = [
   'iframe',
   'object',
   'embed',
   'applet',
   'form',
+  'input',
+  'button',
+  'textarea',
+  'select',
   'base',
   'meta',
   'link',
   'style',
-  'svg',
-  'math',
   'template',
-]);
+  'noscript',
+];
 
-const urlAttributeNames = new Set([
-  'href',
-  'src',
-  'xlink:href',
-  'formaction',
-  'action',
-  'poster',
-  'srcset',
-]);
+/** Only allow web, mail, and phone links, plus relative URLs and fragments. */
+const allowedUriRegExp = /^(?:(?:https?|mailto|tel):|[^a-z]|[+.a-z-]+(?:[^+.:a-z-]|$))/i;
 
-const isSafeUrlValue = (rawValue: string): boolean => {
-  const trimmed = rawValue.replaceAll(/[\p{Cc}]+/gu, '').trim();
-  if (
-    trimmed.length === 0 ||
-    trimmed.startsWith('#') ||
-    (trimmed.startsWith('/') && !trimmed.startsWith('//'))
-  ) {
-    return true;
+// Use a dedicated instance so the hook below never leaks into other DOMPurify consumers.
+const purifier = createDOMPurify(window);
+
+purifier.addHook('afterSanitizeAttributes', (node) => {
+  if (node instanceof HTMLAnchorElement && node.target.toLowerCase() === '_blank') {
+    node.setAttribute('rel', 'noopener noreferrer');
   }
+});
 
-  try {
-    const { protocol } = new URL(trimmed, 'https://placeholder.local');
-    return ['https:', 'http:', 'mailto:', 'tel:'].includes(protocol);
-  } catch {
-    return false;
-  }
-};
-
-const isSafeSrcsetValue = (rawValue: string): boolean =>
-  rawValue
-    .split(',')
-    .map((candidate) => candidate.trim().split(/\s+/)[0] ?? '')
-    .every((urlPart) => isSafeUrlValue(urlPart));
-
-export const sanitizeCustomHtml = (rawHtml: string): string => {
-  const document = new DOMParser().parseFromString(rawHtml, 'text/html');
-
-  for (const element of document.body.querySelectorAll('*')) {
-    if (blockedTagNames.has(element.tagName.toLowerCase())) {
-      element.remove();
-      continue;
-    }
-
-    for (const attribute of element.attributes) {
-      const attributeName = attribute.name.toLowerCase();
-      if (attributeName.startsWith('on') || attributeName === 'srcdoc') {
-        element.removeAttribute(attribute.name);
-        continue;
-      }
-
-      if (urlAttributeNames.has(attributeName)) {
-        const isSafe =
-          attributeName === 'srcset'
-            ? isSafeSrcsetValue(attribute.value)
-            : isSafeUrlValue(attribute.value);
-        if (!isSafe) {
-          element.removeAttribute(attribute.name);
-        }
-      }
-    }
-  }
-
-  return document.body.innerHTML;
-};
+/**
+ * Sanitize the tenant-provided custom HTML before rendering it on the sign-in page.
+ *
+ * DOMPurify parses the markup the same way the browser does when it is inserted, which avoids
+ * mutation XSS such as `<noscript>` or namespace confusion that a hand-written DOMParser walk
+ * cannot catch.
+ */
+export const sanitizeCustomHtml = (rawHtml: string): string =>
+  purifier.sanitize(rawHtml, {
+    USE_PROFILES: { html: true },
+    FORBID_TAGS: forbiddenTags,
+    FORBID_ATTR: ['srcdoc', 'formaction', 'action'],
+    ADD_ATTR: ['target'],
+    ALLOWED_URI_REGEXP: allowedUriRegExp,
+  });
 
 const CustomContent = ({ className }: Props) => {
   const { customContent } = useSieMethods();
@@ -99,7 +70,7 @@ const CustomContent = ({ className }: Props) => {
 
   try {
     const sanitizedHtml = sanitizeCustomHtml(customHtml);
-    // eslint-disable-next-line react/no-danger -- custom content is sanitized via DOMParser before rendering
+    // eslint-disable-next-line react/no-danger -- custom content is sanitized with DOMPurify before rendering
     return <div dangerouslySetInnerHTML={{ __html: sanitizedHtml }} className={className} />;
   } catch {
     return null;

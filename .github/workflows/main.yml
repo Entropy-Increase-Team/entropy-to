@@ -192,10 +192,15 @@ jobs:
           path: ./alteration
       # ** End **
 
+      # Every step below needs a released `@logto/core@*` tag to compare against. Without one, skip
+      # the Node setup too: it installs nothing here, so its post step fails trying to save a pnpm
+      # cache that was never created.
       - name: Copy lockfile # Make setup workflow happy
+        if: steps.version.outputs.current != ''
         run: cp ./fresh/pnpm-lock.yaml ./
 
       - name: Setup Node and pnpm
+        if: steps.version.outputs.current != ''
         uses: silverhand-io/actions-node-pnpm-run-steps@v5
         with:
           pnpm-version: 12
