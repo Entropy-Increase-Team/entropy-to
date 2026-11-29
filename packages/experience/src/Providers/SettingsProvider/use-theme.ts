@@ -25,8 +25,24 @@ export const getUserThemePreference = (): Theme | undefined => {
 
   try {
     const stored = window.sessionStorage.getItem(userThemeStorageKey);
+    if (!stored) {
+      return undefined;
+    }
+
     if (stored === Theme.Dark || stored === Theme.Light) {
-      return stored;
+      return getThemeOverride() ? undefined : stored;
+    }
+
+    const parsed: unknown = JSON.parse(stored);
+    if (
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      'theme' in parsed &&
+      (parsed.theme === Theme.Dark || parsed.theme === Theme.Light)
+    ) {
+      const storedOverride = 'override' in parsed ? parsed.override : null;
+      const currentOverride = getThemeOverride() ?? null;
+      return storedOverride === currentOverride ? parsed.theme : undefined;
     }
   } catch {
     return undefined;
@@ -41,7 +57,10 @@ export const saveUserThemePreference = (theme: Theme) => {
   }
 
   try {
-    window.sessionStorage.setItem(userThemeStorageKey, theme);
+    window.sessionStorage.setItem(
+      userThemeStorageKey,
+      JSON.stringify({ theme, override: getThemeOverride() ?? null })
+    );
   } catch {
     // Ignore storage failures in private browsing or sandboxed iframes
   }
@@ -49,7 +68,7 @@ export const saveUserThemePreference = (theme: Theme) => {
 
 /**
  * The theme to render with when dark mode is enabled:
- * 1. Explicit in-session user choice from the TopBar ThemeToggle
+ * 1. Explicit in-session user choice from the TopBar ThemeToggle (matching current flow override)
  * 2. Server-resolved OIDC theme override (`_logto` flow cookie)
  * 3. End-user's OS color scheme preference
  */
@@ -60,7 +79,12 @@ export default function useTheme() {
   const { isPreview, experienceSettings, setTheme } = useContext(PageContext);
 
   useEffect(() => {
-    if (!experienceSettings?.color.isDarkModeEnabled) {
+    if (!experienceSettings) {
+      return;
+    }
+
+    if (!experienceSettings.color.isDarkModeEnabled) {
+      setTheme(Theme.Light);
       return;
     }
 

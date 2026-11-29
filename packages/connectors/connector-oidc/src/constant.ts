@@ -68,7 +68,7 @@ export const defaultMetadata: ConnectorMetadata = {
       type: ConnectorConfigFormItemType.Json,
       required: true,
       defaultValue: {
-        jwksUri: '<jwks-uri>',
+        jwksUri: 'https://example.com/.well-known/jwks.json',
       },
     },
     {

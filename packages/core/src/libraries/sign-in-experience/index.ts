@@ -374,8 +374,16 @@ export const createSignInExperienceLibrary = (
     async (): Promise<AccountCenterSsrSignInExperience> => {
       const { color, appearance, branding, hideLogtoBranding } =
         await findDefaultSignInExperience();
+      const canHideLogtoBranding =
+        hideLogtoBranding &&
+        (EnvSet.values.isCloud || (await isHideLogtoBrandingGrantedByLicense()));
 
-      return { color, appearance, branding, hideLogtoBranding };
+      return {
+        color,
+        appearance,
+        branding: mergeInstanceBrandingFallbacks(branding),
+        hideLogtoBranding: canHideLogtoBranding,
+      };
     };
 
   /**

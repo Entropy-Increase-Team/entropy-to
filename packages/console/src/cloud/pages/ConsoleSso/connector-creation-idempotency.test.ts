@@ -5,6 +5,7 @@ import {
   readPendingConnectorCreation,
   getOrCreatePendingConnectorCreation,
   isPendingConnectorCreationCurrent,
+  pendingConnectorCreationTtlMs,
   savePendingConnectorCreation,
 } from './connector-creation-idempotency';
 
@@ -67,4 +68,27 @@ it('allows another provider with a new key after abandoning recovery', () => {
   const next = getOrCreatePendingConnectorCreation('alice', SsoProviderName.SAML);
   expect(next.providerName).toBe(SsoProviderName.SAML);
   expect(next.key).not.toBe(first.key);
+});
+
+it('rejects non-Stripe customerId formats and expires abandoned recovery after TTL', () => {
+  expect(() =>
+    savePendingConnectorCreation('alice', {
+      key: 'creation-one',
+      providerName: SsoProviderName.OIDC,
+      customerChoice: { customerId: '4111-1111-1111-1111' },
+    })
+  ).toThrow();
+
+  jest.useFakeTimers();
+  savePendingConnectorCreation('alice', {
+    key: 'creation-one',
+    providerName: SsoProviderName.OIDC,
+    customerChoice: { customerId: 'cus_valid123' },
+  });
+  expect(readPendingConnectorCreation('alice')?.customerChoice).toEqual({
+    customerId: 'cus_valid123',
+  });
+  jest.advanceTimersByTime(pendingConnectorCreationTtlMs + 1);
+  expect(readPendingConnectorCreation('alice')).toBeUndefined();
+  jest.useRealTimers();
 });

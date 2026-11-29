@@ -96,7 +96,7 @@ const createCheckoutSession = async (
 export const startPurchase = async (
   userId: string,
   getApi: GetLicensesApi,
-  chooseBillingCustomer: () => Promise<CheckoutCustomerChoice | undefined>
+  chooseCustomer: () => Promise<CheckoutCustomerChoice | undefined>
 ): Promise<PurchaseResult> => {
   const saved = getOrCreatePendingPurchase(userId);
 
@@ -117,7 +117,7 @@ export const startPurchase = async (
         customerChoice: saved.customerChoice,
       })
     : saved;
-  const customerChoice = fresh.customerChoice ?? (await chooseBillingCustomer());
+  const customerChoice = fresh.customerChoice ?? (await chooseCustomer());
 
   if (!customerChoice) {
     // Nothing was sent with this key, as the choice is saved before the first request.

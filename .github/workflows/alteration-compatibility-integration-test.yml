@@ -103,6 +103,8 @@ jobs:
   rerun-on-failure:
     needs: run-logto
     if: failure() && fromJSON(github.run_attempt) < 3
+    permissions:
+      actions: write
     # An error will occur if we use a newer version of Ubuntu in the CI environment, as it has restrictions on unprivileged user namespaces and sandbox usage, which prevents Chromium (used by Puppeteer) from launching properly during integration tests. So we lock the Ubuntu version to 22.04.
     # See error record: https://github.com/logto-io/logto/actions/runs/12803809008/job/35697654974
     runs-on: ubuntu-22.04
@@ -111,7 +113,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
           GH_DEBUG: api
-        run: gh workflow run rerun.yml -F run_id=${{ github.run_id }}
+          HEAD_REF: ${{ github.head_ref || github.ref_name }}
+        run: gh workflow run rerun.yml -r "$HEAD_REF" -F run_id=${{ github.run_id }}
 
   alteration-compatibility-conclusion:
     needs: run-logto

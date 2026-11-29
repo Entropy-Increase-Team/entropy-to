@@ -9,7 +9,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toastResponseError, useCloudApi } from '@/cloud/hooks/use-cloud-api';
 import { useSelfHostedLicenses } from '@/cloud/hooks/use-self-hosted-licenses';
 import { GlobalRoute } from '@/contexts/TenantsProvider';
-import { useBillingCustomerChoice } from '@/hooks/use-billing-customer-choice';
+import { useCustomerChoice } from '@/hooks/use-billing-customer-choice';
 
 import {
   cancelPurchase,
@@ -34,7 +34,7 @@ export const useLicensePurchase = (userId: string | undefined) => {
     keyPrefix: 'admin_console.cloud.self_hosted_licenses.purchase',
   });
   const api = useCloudApi<typeof selfHostedLicensesRouter>({ hideErrorToast: true });
-  const { chooseBillingCustomer } = useBillingCustomerChoice();
+  const { chooseCustomer } = useCustomerChoice();
   const { mutate } = useSelfHostedLicenses();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -154,13 +154,13 @@ export const useLicensePurchase = (userId: string | undefined) => {
     await runExclusive(async (signal) => {
       setStatus('subscribing');
       try {
-        await handleResult(await startPurchase(userId, getApi, chooseBillingCustomer), signal);
+        await handleResult(await startPurchase(userId, getApi, chooseCustomer), signal);
       } catch (error: unknown) {
         setStatus('idle');
         await toastResponseError(error);
       }
     });
-  }, [chooseBillingCustomer, getApi, handleResult, runExclusive, userId]);
+  }, [chooseCustomer, getApi, handleResult, runExclusive, userId]);
 
   const retryActivation = useCallback(async () => {
     if (!paidSessionId) {

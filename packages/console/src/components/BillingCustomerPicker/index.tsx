@@ -7,7 +7,7 @@ import Select from '@/ds-components/Select';
 import Tag from '@/ds-components/Tag';
 
 import styles from './index.module.scss';
-import { newBillingCustomer } from './utils';
+import { newCustomerOption } from './utils';
 
 type Props = {
   readonly customers: readonly BillingCustomer[];
@@ -38,7 +38,7 @@ function BillingCustomerPicker({ customers, defaultValue, onChange }: Props) {
         </>
       ),
     })),
-    { value: newBillingCustomer, title: t('new_account') },
+    { value: newCustomerOption, title: t('new_account') },
   ];
 
   return (

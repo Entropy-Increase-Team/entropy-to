@@ -1,5 +1,12 @@
 @use '@/scss/underscore' as _;
 
+.formContainer {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: _.unit(6);
+}
+
 .presetGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -105,6 +112,19 @@
 .subSectionTitle {
   font: var(--font-label-2);
   color: var(--color-text);
+}
+
+@container (max-width: 520px) {
+  .threeColumns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@container (max-width: 420px) {
+  .presetGrid,
+  .twoColumns {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media only screen and (max-width: 1120px) {

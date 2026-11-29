@@ -10,6 +10,7 @@ import type { MiddlewareType } from 'koa';
 import { escapeHtmlAttributeValue } from '#src/saml-application/SamlApplication/utils.js';
 import type Libraries from '#src/tenants/Libraries.js';
 
+import { serializeSsrData } from './koa-experience-ssr.js';
 import { type WithI18nContext } from './koa-i18next.js';
 
 /**
@@ -68,7 +69,7 @@ export default function koaAccountCenterSsr<StateT, ContextT extends WithI18nCon
     ctx.body = htmlWithAppearance.replace(
       accountCenterSsrPlaceholder,
       () =>
-        `Object.freeze(${JSON.stringify({
+        `Object.freeze(${serializeSsrData({
           signInExperience: { data: signInExperience },
         } satisfies AccountCenterSsrData)})`
     );

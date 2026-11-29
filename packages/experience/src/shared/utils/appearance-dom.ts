@@ -46,6 +46,8 @@ export const applyAppearanceToDocument = ({
   // eslint-disable-next-line @silverhand/fp/no-mutation -- updating root data attributes for CSS selectors
   document.documentElement.dataset.layout = resolved.layout;
   // eslint-disable-next-line @silverhand/fp/no-mutation -- updating root data attributes for CSS selectors
+  document.documentElement.dataset.density = resolved.surface.density;
+  // eslint-disable-next-line @silverhand/fp/no-mutation -- updating root data attributes for CSS selectors
   document.documentElement.dataset.motion = resolved.motion.reduced ? 'reduced' : 'default';
   // eslint-disable-next-line @silverhand/fp/no-mutation -- updating root data attributes for CSS selectors
   document.documentElement.dataset.errorShake = resolved.motion.errorShake ? 'true' : 'false';

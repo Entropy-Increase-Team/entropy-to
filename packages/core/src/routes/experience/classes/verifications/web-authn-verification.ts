@@ -12,11 +12,12 @@ import {
   type SanitizedSignInPasskeyVerificationRecordData,
 } from '@logto/schemas';
 import { generateStandardId } from '@logto/shared';
-import { conditional } from '@silverhand/essentials';
+import { conditional, trySafe } from '@silverhand/essentials';
 import { type PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/server';
 import { isoBase64URL } from '@simplewebauthn/server/helpers';
 
 import RequestError from '#src/errors/RequestError/index.js';
+import { resolveBrandDisplayName } from '#src/libraries/sign-in-experience/branding.js';
 import {
   generateWebAuthnAuthenticationOptions,
   generateWebAuthnRegistrationOptions,
@@ -82,11 +83,15 @@ abstract class BaseWebAuthnVerification {
    * Keep it as the single source of truth for generating the WebAuthn registration options.
    */
   async generateWebAuthnRegistrationOptions(rpId: string): Promise<WebAuthnRegistrationOptions> {
-    const user = await this.findUser();
+    const [user, sie] = await Promise.all([
+      this.findUser(),
+      trySafe(this.queries.signInExperiences.findDefaultSignInExperience()),
+    ]);
 
     const registrationOptions = await generateWebAuthnRegistrationOptions({
       user,
       rpId,
+      rpName: resolveBrandDisplayName(sie?.branding, rpId),
     });
 
     this.registrationChallenge = registrationOptions.challenge;

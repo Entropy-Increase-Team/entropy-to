@@ -32,6 +32,9 @@
   --color-danger-30: #991b1b;
   --color-danger-40: #dc2626;
   --color-danger-50: #ef4444;
+  --color-danger-60: #f87171;
+  --color-danger-70: #fca5a5;
+  --color-danger-80: #fecaca;
 
   --color-success-60: #0f8a57;
   --color-success-70: #14a66a;
@@ -116,6 +119,9 @@
   --color-surface-subtle: #f8f8fa;
   --color-surface-muted: #eceef2;
   --color-surface-1: var(--color-bg-layer-2);
+  --color-surface-2: var(--color-neutral-100);
+  --color-surface-3: var(--color-neutral-100);
+  --color-surface-4: #eceef2;
   --color-shadow-card: 0 1px 2px rgba(0, 0, 0, 5%), 0 3px 6px rgba(0, 0, 0, 4%);
 }
 

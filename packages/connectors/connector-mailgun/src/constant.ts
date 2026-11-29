@@ -65,11 +65,11 @@ export const defaultMetadata: ConnectorMetadata = {
           html: 'Your sign-up verification code is {{code}}. The code will remain active for 10 minutes.',
         },
         ForgotPassword: {
-          subject: 'Logto reset password template {{code}}',
+          subject: 'Reset password template {{code}}',
           html: 'Your reset password verification code is {{code}}. The code will remain active for 10 minutes.',
         },
         Generic: {
-          subject: 'Logto generic template {{code}}',
+          subject: 'Generic template {{code}}',
           html: 'Your generic verification code is {{code}}. The code will remain active for 10 minutes.',
         },
       },

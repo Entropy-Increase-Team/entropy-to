@@ -165,6 +165,20 @@ describe('Test config guard', () => {
     const result = smtpConfigGuard.safeParse(testConfig);
     expect(result.success && result.data).toMatchObject(expect.objectContaining(testConfig));
   });
+
+  it('normalizes empty dkim object from Console Json editor to undefined while rejecting partial dkim', () => {
+    const emptyDkimResult = smtpConfigGuard.safeParse({ ...mockedConfig, dkim: {} });
+    expect(emptyDkimResult.success).toBe(true);
+    if (emptyDkimResult.success) {
+      expect(emptyDkimResult.data.dkim).toBeUndefined();
+    }
+
+    const partialDkimResult = smtpConfigGuard.safeParse({
+      ...mockedConfig,
+      dkim: { domainName: 'example.com' },
+    });
+    expect(partialDkimResult.success).toBe(false);
+  });
 });
 
 describe('Test SMTP connector with custom i18n templates', () => {

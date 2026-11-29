@@ -88,7 +88,7 @@ type ConnectorCreationOptions = {
   restartExpired: boolean;
   signal?: AbortSignal;
   /** Resolves to `undefined` when the user cancels. */
-  chooseBillingCustomer: () => Promise<CheckoutCustomerChoice | undefined>;
+  chooseCustomer: () => Promise<CheckoutCustomerChoice | undefined>;
 };
 
 /** Let Cloud select funding for new intentions; resume saved billing without selecting again. */
@@ -119,7 +119,7 @@ const continueFundedConnectorCreation = async (
   userId: string,
   operation: PendingConnectorCreation,
   getApi: (key: string) => Client<typeof consoleSsoRouter>,
-  { restartExpired, signal, chooseBillingCustomer }: ConnectorCreationOptions
+  { restartExpired, signal, chooseCustomer }: ConnectorCreationOptions
 ) => {
   const assertCurrent = (current: PendingConnectorCreation) => {
     assertActiveOperation(userId, current, signal);
@@ -130,7 +130,7 @@ const continueFundedConnectorCreation = async (
     if (current.customerChoice) {
       return current;
     }
-    const customerChoice = await chooseBillingCustomer();
+    const customerChoice = await chooseCustomer();
     assertCurrent(current);
     return customerChoice && savePendingConnectorCreation(userId, { ...current, customerChoice });
   };

@@ -13,6 +13,7 @@ import { trySafe } from '@silverhand/essentials';
 import { authenticator } from 'otplib';
 import qrcode from 'qrcode';
 
+import { resolveBrandDisplayName } from '#src/libraries/sign-in-experience/branding.js';
 import {
   generateTotpSecret,
   getTotpTokenTimeStep,
@@ -98,7 +99,8 @@ export class TotpVerification implements MfaVerificationRecord<VerificationType.
 
     const { hostname } = ctx.URL;
     const sie = await trySafe(this.queries.signInExperiences.findDefaultSignInExperience());
-    const serviceName = sie?.branding.brandName ?? hostname;
+    const serviceName =
+      resolveBrandDisplayName(sie?.branding, hostname).replaceAll(':', ' ').trim() || hostname;
     const secretQrCode = await this.generateSecretQrCode(serviceName);
 
     return {

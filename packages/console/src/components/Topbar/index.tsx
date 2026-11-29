@@ -82,7 +82,8 @@ export default Topbar;
 
 function DocumentButton({ customDocsUrl }: { readonly customDocsUrl?: string }) {
   const { documentationSiteUrl } = useDocumentationUrl();
-  const href = customDocsUrl ?? documentationSiteUrl;
+  // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- empty string must fall back to default documentation URL
+  const href = customDocsUrl || documentationSiteUrl;
 
   return (
     <TextLink

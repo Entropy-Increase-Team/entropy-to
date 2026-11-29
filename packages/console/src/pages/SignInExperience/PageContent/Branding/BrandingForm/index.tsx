@@ -1,5 +1,5 @@
 import { generateDarkColor } from '@logto/core-kit';
-import { appearancePresetDefaults, Theme, type FooterBrandingMode } from '@logto/schemas';
+import { appearancePresetDefaults, Theme } from '@logto/schemas';
 import { useMemo, useCallback, useEffect } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -10,16 +10,15 @@ import Button from '@/ds-components/Button';
 import Card from '@/ds-components/Card';
 import ColorPicker from '@/ds-components/ColorPicker';
 import FormField from '@/ds-components/FormField';
-import RadioGroup, { Radio } from '@/ds-components/RadioGroup';
 import Switch from '@/ds-components/Switch';
 import TextInput from '@/ds-components/TextInput';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
-import { uriValidator } from '@/utils/validator';
 
 import useBrandingEntitlements from '../../../hooks/use-branding-entitlements';
 import type { SignInExperienceForm } from '../../../types';
 import FormSectionTitle from '../../components/FormSectionTitle';
 
+import FooterBrandingFields from './FooterBrandingFields';
 import HideLogtoBrandingField from './HideLogtoBrandingField';
 import styles from './index.module.scss';
 
@@ -41,7 +40,8 @@ function BrandingForm() {
   const isDarkModeEnabled = watch('color.isDarkModeEnabled');
   const primaryColor = watch('color.primaryColor');
   const darkPrimaryColor = watch('color.darkPrimaryColor');
-  const footerBrandingMode = watch('branding.footerBranding')?.mode ?? 'hidden';
+  const currentPreset = watch('appearance.preset') ?? 'entropy';
+  const presetColorDefaults = appearancePresetDefaults[currentPreset].color;
 
   const calculatedDarkPrimaryColor = useMemo(() => {
     return generateDarkColor(primaryColor);
@@ -57,10 +57,10 @@ function BrandingForm() {
     }
 
     // If it's enabled, the original dark mode color won't change, users need to click "reset".
-    if (!isDarkModeEnabled) {
+    if (!isDarkModeEnabled && calculatedDarkPrimaryColor !== darkPrimaryColor) {
       handleResetColor();
     }
-  }, [handleResetColor, isDarkModeEnabled, isDirty]);
+  }, [calculatedDarkPrimaryColor, darkPrimaryColor, handleResetColor, isDarkModeEnabled, isDirty]);
 
   useEffect(() => {
     if (!isHideLogtoBrandingAvailable) {
@@ -68,38 +68,41 @@ function BrandingForm() {
     }
   }, [isHideLogtoBrandingAvailable, unregister]);
 
-  const handleFooterModeChange = useCallback(
-    (nextMode: string) => {
-      // eslint-disable-next-line no-restricted-syntax -- RadioGroup emits string union of our FooterBrandingMode options
-      const mode = nextMode as FooterBrandingMode;
-      setValue('branding.footerBranding.mode', mode, { shouldDirty: true });
-      setValue('hideLogtoBranding', mode !== 'logto', { shouldDirty: true });
-    },
-    [setValue]
-  );
-
-  const validateOptionalHttpUrl = useCallback(
-    (value?: string) => !value || uriValidator(value) || t('errors.invalid_uri_format'),
-    [t]
-  );
-
   const showCustomFooterDesigner = !isCloud || isHideLogtoBrandingEnabled;
 
   return (
     <Card>
       <FormSectionTitle title="branding.title" />
       <FormField title="sign_in_exp.branding.brand_name">
-        <TextInput
-          placeholder={t('sign_in_exp.branding.brand_name_placeholder')}
-          error={errors.branding?.brandName?.message}
-          {...register('branding.brandName', { maxLength: 64 })}
+        <Controller
+          name="branding.brandName"
+          control={control}
+          rules={{ maxLength: 64 }}
+          render={({ field: { value, onChange } }) => (
+            <TextInput
+              maxLength={64}
+              placeholder={t('sign_in_exp.branding.brand_name_placeholder')}
+              value={value ?? ''}
+              error={errors.branding?.brandName?.message ?? Boolean(errors.branding?.brandName)}
+              onChange={onChange}
+            />
+          )}
         />
       </FormField>
       <FormField title="sign_in_exp.branding.tagline">
-        <TextInput
-          placeholder={t('sign_in_exp.branding.tagline_placeholder')}
-          error={errors.branding?.tagline?.message}
-          {...register('branding.tagline', { maxLength: 160 })}
+        <Controller
+          name="branding.tagline"
+          control={control}
+          rules={{ maxLength: 160 }}
+          render={({ field: { value, onChange } }) => (
+            <TextInput
+              maxLength={160}
+              placeholder={t('sign_in_exp.branding.tagline_placeholder')}
+              value={value ?? ''}
+              error={errors.branding?.tagline?.message ?? Boolean(errors.branding?.tagline)}
+              onChange={onChange}
+            />
+          )}
         />
       </FormField>
       <FormField title="sign_in_exp.color.primary_color">
@@ -118,7 +121,7 @@ function BrandingForm() {
           render={({ field: { name, onChange, value } }) => (
             <ColorPicker
               name={name}
-              value={value ?? appearancePresetDefaults.entropy.color.linkColor}
+              value={value ?? presetColorDefaults.linkColor}
               onChange={onChange}
             />
           )}
@@ -169,7 +172,7 @@ function BrandingForm() {
               control={control}
               render={({ field: { onChange, value } }) => (
                 <ColorPicker
-                  value={value ?? appearancePresetDefaults.entropy.color.darkLinkColor}
+                  value={value ?? presetColorDefaults.darkLinkColor}
                   onChange={onChange}
                 />
               )}
@@ -187,84 +190,24 @@ function BrandingForm() {
             }}
           />
           <FormField title="sign_in_exp.branding.adaptive_logo">
-            <Switch
-              label={t('sign_in_exp.branding.adaptive_logo_description')}
-              {...register('branding.adaptiveLogo')}
+            <Controller
+              name="branding.adaptiveLogo"
+              control={control}
+              render={({ field: { value, onChange } }) => (
+                <Switch
+                  label={t('sign_in_exp.branding.adaptive_logo_description')}
+                  checked={Boolean(value)}
+                  onChange={(event) => {
+                    onChange(event.currentTarget.checked);
+                  }}
+                />
+              )}
             />
           </FormField>
         </>
       )}
       {showCustomFooterDesigner ? (
-        <>
-          <FormField title="sign_in_exp.branding.footer_branding">
-            <RadioGroup
-              type="small"
-              name="footerBrandingMode"
-              value={footerBrandingMode}
-              onChange={handleFooterModeChange}
-            >
-              <Radio value="hidden" title="sign_in_exp.branding.footer_branding_hidden" />
-              <Radio value="custom" title="sign_in_exp.branding.footer_branding_custom" />
-              <Radio value="logto" title="sign_in_exp.branding.footer_branding_logto" />
-            </RadioGroup>
-          </FormField>
-          {footerBrandingMode === 'custom' && (
-            <>
-              <FormField title="sign_in_exp.branding.footer_text">
-                <TextInput
-                  placeholder={t('sign_in_exp.branding.footer_text_placeholder')}
-                  error={errors.branding?.footerBranding?.text?.message}
-                  {...register('branding.footerBranding.text', { maxLength: 120 })}
-                />
-              </FormField>
-              <FormField title="sign_in_exp.branding.footer_link_url">
-                <TextInput
-                  placeholder="https://"
-                  error={errors.branding?.footerBranding?.linkUrl?.message}
-                  {...register('branding.footerBranding.linkUrl', {
-                    validate: validateOptionalHttpUrl,
-                  })}
-                />
-              </FormField>
-              <FormField title="sign_in_exp.branding.footer_logo_url">
-                <TextInput
-                  placeholder="https://"
-                  error={errors.branding?.footerBranding?.logoUrl?.message}
-                  {...register('branding.footerBranding.logoUrl', {
-                    validate: validateOptionalHttpUrl,
-                  })}
-                />
-              </FormField>
-              {isDarkModeEnabled && (
-                <FormField title="sign_in_exp.branding.footer_dark_logo_url">
-                  <TextInput
-                    placeholder="https://"
-                    error={errors.branding?.footerBranding?.darkLogoUrl?.message}
-                    {...register('branding.footerBranding.darkLogoUrl', {
-                      validate: validateOptionalHttpUrl,
-                    })}
-                  />
-                </FormField>
-              )}
-              <FormField title="sign_in_exp.branding.footer_icp_record">
-                <TextInput
-                  placeholder={t('sign_in_exp.branding.footer_icp_record_placeholder')}
-                  error={errors.branding?.footerBranding?.icpRecord?.message}
-                  {...register('branding.footerBranding.icpRecord', { maxLength: 80 })}
-                />
-              </FormField>
-              <FormField title="sign_in_exp.branding.footer_icp_url">
-                <TextInput
-                  placeholder="https://"
-                  error={errors.branding?.footerBranding?.icpUrl?.message}
-                  {...register('branding.footerBranding.icpUrl', {
-                    validate: validateOptionalHttpUrl,
-                  })}
-                />
-              </FormField>
-            </>
-          )}
-        </>
+        <FooterBrandingFields isDarkModeEnabled={isDarkModeEnabled} />
       ) : (
         <HideLogtoBrandingField
           variant={isHideLogtoBrandingAvailable ? 'switch' : 'oss-upsell'}

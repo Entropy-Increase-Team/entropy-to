@@ -27,7 +27,37 @@ const httpsUrlGuard = z
     }
   }, 'URL must use https protocol');
 
-const safeFontFamilyRegex = /^[\s\w"',-]+$/;
+const blockedAssetProtocols = new Set(
+  ['javascript', 'vbscript', 'data', 'blob'].map((scheme) => `${scheme}:`)
+);
+
+const nonExecutableUrlGuard = z
+  .string()
+  .url()
+  .refine((value) => {
+    try {
+      const { protocol } = new URL(value);
+
+      return !blockedAssetProtocols.has(protocol);
+    } catch {
+      return false;
+    }
+  }, 'Unsafe URL protocol');
+
+const fontFamilyItemRegex =
+  /^(?:[\p{L}\p{N}_-]+(?: [\p{L}\p{N}_-]+)*|'[\p{L}\p{N} _-]+'|"[\p{L}\p{N} _-]+")$/u;
+
+export const isSafeFontFamilyList = (value: string): boolean => {
+  if (/[\n\r]/.test(value)) {
+    return false;
+  }
+
+  const items = value.split(',').map((item) => item.trim());
+
+  return (
+    items.length > 0 && items.every((item) => item.length > 0 && fontFamilyItemRegex.test(item))
+  );
+};
 
 export const colorGuard = z.object({
   primaryColor: z.string().regex(hexColorRegEx),
@@ -67,10 +97,10 @@ export type FooterBranding = z.infer<typeof footerBrandingGuard>;
 
 export const brandingGuard = z
   .object({
-    logoUrl: z.string().url(),
-    darkLogoUrl: z.string().url(),
-    favicon: z.string().url(),
-    darkFavicon: z.string().url(),
+    logoUrl: nonExecutableUrlGuard,
+    darkLogoUrl: nonExecutableUrlGuard,
+    favicon: nonExecutableUrlGuard,
+    darkFavicon: nonExecutableUrlGuard,
     brandName: z.string().max(64),
     tagline: z.string().max(160),
     adaptiveLogo: z.boolean(),
@@ -174,7 +204,10 @@ export const signInExperienceAppearanceGuard = z
     typography: z
       .object({
         fontPreset: appearanceFontPresetGuard,
-        customFontFamily: z.string().max(120).regex(safeFontFamilyRegex),
+        customFontFamily: z
+          .string()
+          .max(120)
+          .refine(isSafeFontFamilyList, 'Invalid CSS font-family list'),
         customFontStylesheetUrl: httpsUrlGuard,
       })
       .partial(),

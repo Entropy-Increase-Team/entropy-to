@@ -11,6 +11,23 @@ export const uriValidator = (value: string) => {
   return true;
 };
 
+export const httpUriValidator = (value: string) => {
+  try {
+    const { protocol } = new URL(value);
+    return protocol === 'https:' || protocol === 'http:';
+  } catch {
+    return false;
+  }
+};
+
+export const httpsUriValidator = (value: string) => {
+  try {
+    return new URL(value).protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
 export const redirectUriValidator = (value: string) =>
   validateRedirectUrl(value, 'web') || validateRedirectUrl(value, 'mobile');
 

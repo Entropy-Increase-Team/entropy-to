@@ -10,30 +10,28 @@
 
   .header {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: _.unit(2);
     margin: _.unit(6) _.unit(6) _.unit(1);
 
     .title {
       font: var(--font-label-1);
-      flex: 1;
+      margin-inline-end: auto;
     }
 
     .selects {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: _.unit(2);
 
       .pageSelect {
-        width: 112px;
+        width: 108px;
       }
 
       .language {
         width: 112px;
-      }
-
-      > * {
-        &:not(:last-child) {
-          margin-inline-end: _.unit(2);
-        }
       }
     }
   }

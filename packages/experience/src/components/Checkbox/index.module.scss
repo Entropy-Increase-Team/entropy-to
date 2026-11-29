@@ -25,6 +25,10 @@
       &:nth-child(2) {
         color: var(--color-brand-default);
       }
+
+      &:nth-child(3) {
+        color: var(--color-brand-foreground, var(--color-static-white));
+      }
     }
   }
 

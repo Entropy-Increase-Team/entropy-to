@@ -50,12 +50,12 @@
 .editButton {
   all: unset;
   font: var(--font-label-2);
-  color: var(--color-brand-default);
+  color: var(--color-type-link, var(--color-brand-default));
   cursor: pointer;
   white-space: nowrap;
 
   &:hover {
-    color: var(--color-brand-hover);
+    opacity: 85%;
   }
 }
 

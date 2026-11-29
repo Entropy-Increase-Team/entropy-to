@@ -88,4 +88,30 @@ describe('koaAccountCenterSsr()', () => {
       })});`
     );
   });
+
+  it('should escape closing script tags, line separators, and replacement patterns in branding text', async () => {
+    const xssPayload = {
+      ...mockAccountCenterSsrSignInExperience,
+      branding: {
+        ...mockAccountCenterSsrSignInExperience.branding,
+        brandName: "</script><script>alert('xss')</script>$'\u2028\u2029",
+      },
+    };
+    const customTenant = new MockTenant(undefined, undefined, undefined, {
+      signInExperiences: {
+        getAccountCenterSsrSignInExperience: jest.fn().mockResolvedValue(xssPayload),
+        getFullSignInExperience: jest.fn(),
+      },
+    });
+    const ctx = {
+      ...baseCtx,
+      path: '/',
+      body: `<script>window.logtoSsr=${accountCenterSsrPlaceholder};</script>`,
+    };
+
+    await koaAccountCenterSsr(customTenant.libraries)(ctx, next);
+    expect(ctx.body).not.toContain('</script><script>');
+    expect(ctx.body).toContain('\\u003c/script\\u003e\\u003cscript\\u003e');
+    expect(ctx.body).toContain('\\u2028\\u2029');
+  });
 });

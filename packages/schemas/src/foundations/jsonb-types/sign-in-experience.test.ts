@@ -150,6 +150,18 @@ describe('brandingGuard, colorGuard, and signInExperienceAppearanceGuard', () =>
         },
       }).success
     ).toBe(false);
+
+    expect(
+      brandingGuard.safeParse({
+        logoUrl: ['javascript', 'alert(1)'].join(':'),
+      }).success
+    ).toBe(false);
+
+    expect(
+      brandingGuard.safeParse({
+        logoUrl: 'mock://fake-url/logo.png',
+      }).success
+    ).toBe(true);
   });
 
   it('accepts optional link and foreground colors in colorGuard', () => {
@@ -205,6 +217,33 @@ describe('brandingGuard, colorGuard, and signInExperienceAppearanceGuard', () =>
         typography: {
           fontPreset: 'custom',
           customFontFamily: 'Arial; } body { background: red }',
+        },
+      }).success
+    ).toBe(false);
+
+    expect(
+      signInExperienceAppearanceGuard.safeParse({
+        typography: {
+          fontPreset: 'custom',
+          customFontFamily: "'微软雅黑', 'Noto Sans SC', sans-serif",
+        },
+      }).success
+    ).toBe(true);
+
+    expect(
+      signInExperienceAppearanceGuard.safeParse({
+        typography: {
+          fontPreset: 'custom',
+          customFontFamily: "'UnclosedFont",
+        },
+      }).success
+    ).toBe(false);
+
+    expect(
+      signInExperienceAppearanceGuard.safeParse({
+        typography: {
+          fontPreset: 'custom',
+          customFontFamily: 'Inter\nbody { color: red }',
         },
       }).success
     ).toBe(false);

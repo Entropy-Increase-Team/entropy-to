@@ -1,6 +1,7 @@
 import type { CreateUser, UserKeys } from '@logto/schemas';
 import { Users, Applications } from '@logto/schemas';
 import type { UpdateWhereData } from '@logto/shared';
+import { InvalidInputError } from '@silverhand/slonik';
 
 import { UpdateError } from '#src/errors/SlonikError/index.js';
 import { createTestPool } from '#src/utils/test-utils.js';
@@ -136,5 +137,18 @@ describe('buildUpdateWhere()', () => {
         jsonbMode: 'merge',
       })
     ).rejects.toThrow();
+  });
+
+  it('throws InvalidInputError when set predicates are empty', async () => {
+    const pool = createTestPool('select 1');
+    const updateWhere = buildUpdateWhereWithPool(pool)(Users, true);
+
+    await expect(
+      updateWhere({
+        set: {},
+        where: { id: 'foo' },
+        jsonbMode: 'replace',
+      })
+    ).rejects.toBeInstanceOf(InvalidInputError);
   });
 });

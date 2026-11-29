@@ -12,11 +12,11 @@
 
   &.primary {
     font: var(--font-label-2);
-    color: var(--color-brand-default);
+    color: var(--color-type-link, var(--color-brand-default));
     text-decoration: none;
 
     &:active {
-      color: var(--color-brand-hover);
+      opacity: 82%;
     }
   }
 
@@ -30,7 +30,7 @@
 :global(body.desktop) {
   .link {
     &.primary:hover {
-      color: var(--color-brand-hover);
+      opacity: 85%;
     }
 
     &.primary:focus-visible {
@@ -39,7 +39,7 @@
 
     &.secondary:hover,
     &.secondary:active {
-      color: var(--color-brand-default);
+      color: var(--color-type-link, var(--color-brand-default));
     }
   }
 }

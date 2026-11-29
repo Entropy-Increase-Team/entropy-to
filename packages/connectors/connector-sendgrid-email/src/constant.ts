@@ -52,63 +52,63 @@ export const defaultMetadata: ConnectorMetadata = {
         {
           usageType: 'SignIn',
           type: 'text/plain',
-          subject: 'Logto SignIn Template',
+          subject: 'SignIn Template',
           content:
             'Your sign-in verification code is {{code}}. The code will remain active for 10 minutes.',
         },
         {
           usageType: 'Register',
           type: 'text/plain',
-          subject: 'Logto Register Template',
+          subject: 'Register Template',
           content:
             'Your sign-up verification code is {{code}}. The code will remain active for 10 minutes.',
         },
         {
           usageType: 'ForgotPassword',
           type: 'text/plain',
-          subject: 'Logto ForgotPassword Template',
+          subject: 'ForgotPassword Template',
           content:
             'Your password change verification code is {{code}}. The code will remain active for 10 minutes.',
         },
         {
           usageType: 'OrganizationInvitation',
           type: 'text/plain',
-          subject: 'Logto OrganizationInvitation Template',
+          subject: 'OrganizationInvitation Template',
           content:
             'Your organization invitation code is {{code}}. The code will remain active for 10 minutes.',
         },
         {
           usageType: 'Generic',
           type: 'text/plain',
-          subject: 'Logto Generic Template',
+          subject: 'Generic Template',
           content:
             'Your verification code is {{code}}. The code will remain active for 10 minutes.',
         },
         {
           usageType: 'UserPermissionValidation',
           type: 'text/plain',
-          subject: 'Logto UserPermissionValidation Template',
+          subject: 'UserPermissionValidation Template',
           content:
             'Your permission validation code is {{code}}. The code will remain active for 10 minutes.',
         },
         {
           usageType: 'BindNewIdentifier',
           type: 'text/plain',
-          subject: 'Logto BindNewIdentifier Template',
+          subject: 'BindNewIdentifier Template',
           content:
             'Your new identifier binding code is {{code}}. The code will remain active for 10 minutes.',
         },
         {
           usageType: 'MfaVerification',
           type: 'text/plain',
-          subject: 'Logto MfaVerification Template',
+          subject: 'MfaVerification Template',
           content:
             'Your MFA verification code is {{code}}. The code will remain active for 10 minutes.',
         },
         {
           usageType: 'BindMfa',
           type: 'text/plain',
-          subject: 'Logto BindMfa Template',
+          subject: 'BindMfa Template',
           content:
             'Your 2-step verification setup code is {{code}}. The code will remain active for 10 minutes.',
         },

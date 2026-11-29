@@ -11,7 +11,7 @@
     position: absolute;
     inset: -10px 0 -0.5px;
     border: _.border(var(--color-line-input, var(--color-line-border)));
-    border-radius: var(--radius);
+    border-radius: min(var(--radius), 14px);
     pointer-events: none;
     display: block;
     transition-property: border-color;
@@ -42,7 +42,7 @@
   .outline {
     display: none;
     inset: -11.5px -2px -2.5px;
-    border-radius: calc(var(--radius) + 2px);
+    border-radius: calc(min(var(--radius), 14px) + 2px);
     border: 2px solid var(--color-overlay-brand-focused);
     transition: none;
   }

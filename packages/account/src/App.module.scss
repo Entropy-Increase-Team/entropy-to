@@ -41,7 +41,7 @@
 
 .cardContainer {
   min-height: 100%;
-  @include _.flex_column(center, center);
+  @include _.flex_column(flex-start, center);
 }
 
 .cardMain {
@@ -109,10 +109,11 @@
 
 :global(body.desktop) {
   .cardContainer {
-    padding: _.unit(5);
+    padding: _.unit(6) _.unit(5) _.unit(14);
   }
 
   .cardMain {
+    margin-block: auto;
     width: var(--card-outer-width, 480px);
     min-height: 480px;
     position: relative;
@@ -139,8 +140,14 @@
   }
 
   @media only screen and (max-width: 800px) {
+    .withSidebar {
+      padding: 0;
+    }
+
     .main:not(.cardMain) {
-      width: auto;
+      flex: 1;
+      min-width: 0;
+      width: 100%;
       padding: _.unit(4);
     }
   }

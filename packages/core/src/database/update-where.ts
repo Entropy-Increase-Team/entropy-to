@@ -3,7 +3,7 @@ import type { UpdateWhereData } from '@logto/shared';
 import type { Truthy } from '@silverhand/essentials';
 import { notFalsy } from '@silverhand/essentials';
 import type { CommonQueryMethods } from '@silverhand/slonik';
-import { sql } from '@silverhand/slonik';
+import { InvalidInputError, sql } from '@silverhand/slonik';
 
 import { UpdateError } from '#src/errors/SlonikError/index.js';
 import assertThat from '#src/utils/assert-that.js';
@@ -87,8 +87,12 @@ export const buildUpdateWhereWithPool =
       const setPredicates = connectKeyValueWithEqualSign(set, jsonbMode);
       const wherePredicates = connectKeyValueWithEqualSign(where, jsonbMode);
       assertThat(
-        !hasUndefinedWhere && setPredicates.length > 0 && wherePredicates.length > 0,
+        !hasUndefinedWhere && wherePredicates.length > 0,
         new UpdateError(schema, { set, where, jsonbMode })
+      );
+      assertThat(
+        setPredicates.length > 0,
+        new InvalidInputError('Update set must have at least 1 member.')
       );
 
       const {

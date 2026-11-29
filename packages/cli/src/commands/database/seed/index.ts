@@ -47,8 +47,8 @@ export const seedByPool = async (
       text: 'Create tables',
     });
 
-    if (tableInfo.password.length > 0) {
-      consoleLog.info('base role password:', tableInfo.password);
+    if (tableInfo.hasBaseRolePassword) {
+      consoleLog.info('Generated encrypted password for base database role.');
     }
 
     await seedTables(connection, latestTimestamp, cloud, { disablePwnedPasswordCheck });

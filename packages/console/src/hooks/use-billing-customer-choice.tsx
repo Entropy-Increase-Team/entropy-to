@@ -5,17 +5,17 @@ import { useCallback, useRef } from 'react';
 import { useCloudApi } from '@/cloud/hooks/use-cloud-api';
 import { type CheckoutCustomerChoice, type Subscription } from '@/cloud/types/router';
 import BillingCustomerPicker from '@/components/BillingCustomerPicker';
-import { defaultBillingChoice, toCustomerChoice } from '@/components/BillingCustomerPicker/utils';
+import { defaultCustomerChoice, toCustomerChoice } from '@/components/BillingCustomerPicker/utils';
 
 import { useConfirmModal } from './use-confirm-modal';
 
 /**
- * Lets the user choose which billing Customer pays before Stripe Checkout opens, when the API
+ * Lets the user choose which Stripe Customer pays before Stripe Checkout opens, when the API
  * would honor a choice: a purchase without a tenant (a new tenant or a personal subscription), or
  * a tenant that has never billed. A user with no linked Customer is never asked; an absent choice
  * means their default Customer.
  */
-export const useBillingCustomerChoice = () => {
+export const useCustomerChoice = () => {
   const cloudApi = useCloudApi<typeof userStripeCustomersRouter>({ hideErrorToast: true });
   const { show } = useConfirmModal();
   const selected = useRef('');
@@ -27,7 +27,7 @@ export const useBillingCustomerChoice = () => {
    * @param tenantSubscription The subscription of the tenant being billed; omitted for a purchase
    * without a tenant.
    */
-  const chooseBillingCustomer = useCallback(
+  const chooseCustomer = useCallback(
     async (
       tenantSubscription?: Pick<Subscription, 'hasBillingCustomer'>
     ): Promise<CheckoutCustomerChoice | undefined> => {
@@ -41,7 +41,7 @@ export const useBillingCustomerChoice = () => {
         (await trySafe(
           async () => cloudApi.get('/api/me/stripe-customers'),
           (error) => {
-            console.warn('Failed to read the billing Customers; the default one applies.', error);
+            console.warn('Failed to read Stripe Customers; the default one applies.', error);
           }
         )) ?? [];
 
@@ -49,7 +49,7 @@ export const useBillingCustomerChoice = () => {
         return {};
       }
 
-      const initial = defaultBillingChoice(customers);
+      const initial = defaultCustomerChoice(customers);
       // eslint-disable-next-line @silverhand/fp/no-mutation -- React ref assignment
       selected.current = initial;
 
@@ -74,5 +74,5 @@ export const useBillingCustomerChoice = () => {
     [cloudApi, show]
   );
 
-  return { chooseBillingCustomer };
+  return { chooseCustomer };
 };

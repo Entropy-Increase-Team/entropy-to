@@ -156,6 +156,20 @@ export type ApplicationUserConsentScopesResponse = z.infer<
   typeof applicationUserConsentScopesResponseGuard
 >;
 
+const safeHttpTermsUrlGuard = z
+  .string()
+  .max(2048)
+  .url()
+  .refine((value) => {
+    try {
+      const { protocol } = new URL(value);
+
+      return protocol === 'https:' || protocol === 'http:';
+    } catch {
+      return false;
+    }
+  }, 'URL must use http or https protocol');
+
 export const applicationSignInExperienceCreateGuard = ApplicationSignInExperiences.createGuard
   .omit({
     applicationId: true,
@@ -166,8 +180,8 @@ export const applicationSignInExperienceCreateGuard = ApplicationSignInExperienc
   // Align with the sign-in-experience create guard.
   .merge(
     z.object({
-      termsOfUseUrl: z.string().max(2048).url().optional().nullable().or(z.literal('')),
-      privacyPolicyUrl: z.string().max(2048).url().optional().nullable().or(z.literal('')),
+      termsOfUseUrl: safeHttpTermsUrlGuard.optional().nullable().or(z.literal('')),
+      privacyPolicyUrl: safeHttpTermsUrlGuard.optional().nullable().or(z.literal('')),
     })
   );
 

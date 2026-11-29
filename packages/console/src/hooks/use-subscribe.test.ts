@@ -12,7 +12,7 @@ jest.mock('@/cloud/hooks/use-cloud-api', () => ({
 }));
 
 jest.mock('./use-billing-customer-choice', () => ({
-  useBillingCustomerChoice: () => ({ chooseBillingCustomer: mockChooseBillingCustomer }),
+  useCustomerChoice: () => ({ chooseCustomer: mockChooseBillingCustomer }),
 }));
 
 jest.mock('./use-tenant-pathname', () => ({

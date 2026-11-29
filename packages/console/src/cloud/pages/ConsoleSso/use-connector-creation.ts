@@ -5,7 +5,7 @@ import Client from '@withtyped/client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { toastResponseError, useCloudApi } from '@/cloud/hooks/use-cloud-api';
-import { useBillingCustomerChoice } from '@/hooks/use-billing-customer-choice';
+import { useCustomerChoice } from '@/hooks/use-billing-customer-choice';
 
 import {
   clearPendingConnectorCreation,
@@ -29,7 +29,7 @@ export const useConnectorCreation = (userId: string, onClose: (id?: string) => v
   const api = useCloudApi<typeof consoleSsoRouter>({ hideErrorToast: true });
   const { mutate } = useConsoleSsoConnectors();
   const [operation, setOperation] = useState(() => readPendingConnectorCreation(userId));
-  const { chooseBillingCustomer } = useBillingCustomerChoice();
+  const { chooseCustomer } = useCustomerChoice();
   const [status, setStatus] = useState<
     'open' | 'expired' | 'payment_pending' | 'payment_received' | 'error'
   >();
@@ -118,7 +118,7 @@ export const useConnectorCreation = (userId: string, onClose: (id?: string) => v
           continueConnectorCreation(userId, current, getApi, {
             restartExpired: redirect,
             signal: controller.signal,
-            chooseBillingCustomer,
+            chooseCustomer,
           }),
           new Promise<never>((_resolve, reject) => {
             controller.signal.addEventListener(
@@ -179,7 +179,7 @@ export const useConnectorCreation = (userId: string, onClose: (id?: string) => v
         activeCheck.current = undefined;
       }
     },
-    [chooseBillingCustomer, getApi, isMounted, onClose, refresh, syncOperation, userId]
+    [chooseCustomer, getApi, isMounted, onClose, refresh, syncOperation, userId]
   );
 
   useEffect(() => {

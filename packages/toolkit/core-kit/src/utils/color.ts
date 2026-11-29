@@ -19,8 +19,17 @@ export const absoluteDarken = (baseColor: color, delta: number) => {
   );
 };
 
-export const generateDarkColor = (lightColor: string) =>
-  absoluteLighten(color(lightColor), 10).hex();
+export const generateDarkColor = (lightColor: string) => {
+  const base = color(lightColor);
+
+  // Near-black, low-saturation monochrome primaries (e.g. Entropy `#14171C`) would become
+  // camouflaged dark grey (`#2B303B`) on `#161920` dark cards if merely lightened by 10%.
+  if (base.lightness() <= 18 && base.saturationl() <= 20) {
+    return '#F5F7FA';
+  }
+
+  return absoluteLighten(base, 10).hex();
+};
 
 /**
  * Picks whichever foreground (`lightForeground` or `darkForeground`) yields the higher

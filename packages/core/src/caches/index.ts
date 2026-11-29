@@ -139,7 +139,11 @@ abstract class RedisCacheBase implements CacheStore {
   // serve stale data until TTL, so let it queue and flush once the connection recovers. It stays
   // bounded by `raceWithTimeout` and never blocks a request beyond the write deadline.
   async delete(key: string) {
-    await raceWithTimeout('DEL', key, this.client?.del(key), redisCacheWriteTimeout);
+    if (!this.client?.isOpen) {
+      return;
+    }
+
+    await raceWithTimeout('DEL', key, this.client.del(key), redisCacheWriteTimeout);
   }
 
   /**
@@ -201,25 +205,23 @@ abstract class RedisCacheBase implements CacheStore {
 
   protected abstract ping(): Promise<string | undefined>;
 
-  private async connectUntilReady(
-    client: RedisClientType | RedisClusterType,
-    attempt = 0
-  ): Promise<void> {
-    if (this.isDisconnecting) {
-      return;
-    }
+  private async connectUntilReady(client: RedisClientType | RedisClusterType): Promise<void> {
+    // eslint-disable-next-line @silverhand/fp/no-let, @silverhand/fp/no-mutation -- sequential reconnect attempt counter
+    for (let attempt = 0; !this.isDisconnecting; attempt += 1) {
+      try {
+        // eslint-disable-next-line no-await-in-loop -- sequential exponential-backoff reconnect loop
+        await client.connect();
+        break;
+      } catch (error: unknown) {
+        cacheConsole.error(error);
 
-    try {
-      await client.connect();
-    } catch (error: unknown) {
-      cacheConsole.error(error);
+        if (!this.retriesFailedConnect) {
+          return;
+        }
 
-      if (!this.retriesFailedConnect) {
-        return;
+        // eslint-disable-next-line no-await-in-loop -- wait between sequential reconnect attempts
+        await setTimeout(getReconnectDelay(attempt + 1), undefined, { ref: false });
       }
-
-      await setTimeout(getReconnectDelay(attempt + 1), undefined, { ref: false });
-      return this.connectUntilReady(client, attempt + 1);
     }
 
     // `disconnect()` during a standalone retry makes `connect()` resolve without a connection.
