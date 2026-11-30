@@ -12,6 +12,10 @@ import {
   type FooterBranding,
 } from '../foundations/jsonb-types/sign-in-experience.js';
 
+import { entropyDesignTokens } from './entropy-design-tokens.js';
+
+const { light, dark } = entropyDesignTokens;
+
 export type AppearancePresetDefaults = {
   preset: AppearancePreset;
   layout: AppearanceLayout;
@@ -73,13 +77,13 @@ export const appearancePresetDefaults: Readonly<
     },
     background: {
       type: 'tech-grid',
-      lightColor: '#f4f4f6',
-      darkColor: '#0f1114',
+      lightColor: light.background,
+      darkColor: dark.background,
       overlayOpacity: 0.45,
     },
     surface: {
-      lightCardColor: '#ffffff',
-      darkCardColor: '#161920',
+      lightCardColor: light.surface,
+      darkCardColor: dark.surface,
       cardRadius: 'xl',
       controlRadius: 'md',
       shadow: 'whisper',
@@ -87,10 +91,10 @@ export const appearancePresetDefaults: Readonly<
       darkTopHighlight: true,
     },
     color: {
-      primaryColor: '#14171C',
-      darkPrimaryColor: '#F5F7FA',
-      linkColor: '#0D74CE',
-      darkLinkColor: '#6EA8FF',
+      primaryColor: light.primary.toUpperCase(),
+      darkPrimaryColor: dark.primary.toUpperCase(),
+      linkColor: light.link.toUpperCase(),
+      darkLinkColor: dark.link.toUpperCase(),
     },
     typography: {
       fontPreset: 'system',
@@ -149,13 +153,13 @@ export const appearancePresetDefaults: Readonly<
     },
     background: {
       type: 'solid',
-      lightColor: '#ffffff',
-      darkColor: '#0f1114',
+      lightColor: light.surface,
+      darkColor: dark.background,
       overlayOpacity: 0.35,
     },
     surface: {
-      lightCardColor: '#ffffff',
-      darkCardColor: '#0f1114',
+      lightCardColor: light.surface,
+      darkCardColor: dark.background,
       cardRadius: 'none',
       controlRadius: 'md',
       shadow: 'none',
@@ -163,10 +167,10 @@ export const appearancePresetDefaults: Readonly<
       darkTopHighlight: false,
     },
     color: {
-      primaryColor: '#14171C',
-      darkPrimaryColor: '#F5F7FA',
-      linkColor: '#0D74CE',
-      darkLinkColor: '#6EA8FF',
+      primaryColor: light.primary.toUpperCase(),
+      darkPrimaryColor: dark.primary.toUpperCase(),
+      linkColor: light.link.toUpperCase(),
+      darkLinkColor: dark.link.toUpperCase(),
     },
     typography: {
       fontPreset: 'system',

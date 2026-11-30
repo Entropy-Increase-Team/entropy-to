@@ -34,9 +34,12 @@ export const getInputHtmlProps = (
 
   return {
     type: 'text',
-    autoComplete: enabledTypes
-      .map((type) => (type === SignInIdentifier.Phone ? 'tel' : type))
-      .join(' '),
+    /**
+     * `autocomplete` takes a single field name, so a list such as `email tel` turns autofill off.
+     * `username` is the token for a sign-in identifier, which password managers fill with whatever
+     * the account was saved under (username, email, or phone number).
+     */
+    autoComplete: 'username',
     label: enabledTypes.map((type) => i18next.t(identifierInputPlaceholderMap[type])).join(' / '),
   };
 };

@@ -23,7 +23,7 @@
   color: var(--color-type-primary);
   text-decoration: none;
   cursor: pointer;
-  transition: background 0.2s ease-in-out;
+  transition: background var(--duration-quick) var(--ease-out);
 
   &:hover {
     background: var(--color-overlay-brand-hover);

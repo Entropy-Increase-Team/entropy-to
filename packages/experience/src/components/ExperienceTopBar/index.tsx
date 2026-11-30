@@ -5,9 +5,9 @@ import { useTranslation } from 'react-i18next';
 
 import PageContext from '@/Providers/PageContextProvider/PageContext';
 import { saveUserThemePreference } from '@/Providers/SettingsProvider/use-theme';
-import { getBrandingLogoUrl } from '@/shared/utils/logo';
 
 import styles from './index.module.scss';
+import { resolveTopBarBrand } from './utils';
 
 type Props = {
   readonly resolvedAppearance: ResolvedAppearance;
@@ -158,7 +158,10 @@ const ExperienceTopBar = ({ resolvedAppearance, className }: Props) => {
     setTheme(nextTheme);
   }, [isPreview, setTheme, theme]);
 
-  if (!experienceSettings || !resolvedAppearance.topBar.enabled) {
+  const topBarBrand =
+    experienceSettings && resolveTopBarBrand({ experienceSettings, resolvedAppearance, theme });
+
+  if (!experienceSettings || !topBarBrand) {
     return null;
   }
 
@@ -166,13 +169,12 @@ const ExperienceTopBar = ({ resolvedAppearance, className }: Props) => {
     branding,
     color: { isDarkModeEnabled },
   } = experienceSettings;
-  const logoUrl = getBrandingLogoUrl({ theme, branding, isDarkModeEnabled });
+  const { logoUrl, brandName } = topBarBrand;
   const shouldInvertLogo =
     Boolean(branding.adaptiveLogo) &&
     theme === Theme.Dark &&
     Boolean(branding.logoUrl) &&
     !branding.darkLogoUrl;
-  const brandName = branding.brandName?.trim();
   const safeHomeUrl = getSafeHttpUrl(resolvedAppearance.topBar.homeUrl);
   const homeLabel = resolvedAppearance.topBar.homeLabel?.trim();
   const showThemeToggle = isDarkModeEnabled && resolvedAppearance.topBar.showThemeToggle;
@@ -187,7 +189,7 @@ const ExperienceTopBar = ({ resolvedAppearance, className }: Props) => {
       <div className={styles.inner}>
         <div className={styles.left}>
           <TopBarBrand
-            logoUrl={logoUrl ?? undefined}
+            logoUrl={logoUrl}
             brandName={brandName}
             isAdaptiveLogo={shouldInvertLogo}
             homeUrl={safeHomeUrl}

@@ -1,3 +1,4 @@
+import { subscribeViewportPlatform } from '@experience/shared/utils/viewport';
 import { useLogto } from '@logto/react';
 import { Theme } from '@logto/schemas';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -162,7 +163,10 @@ const PageContextProvider = ({ children }: Props) => {
     };
   }, [experienceSettings]);
 
-  const platform = getInitialPlatform();
+  // The layout follows the viewport width, so a resize or rotation can switch it.
+  const [platform, setPlatform] = useState(getInitialPlatform);
+
+  useEffect(() => subscribeViewportPlatform(setPlatform), []);
 
   const value = useMemo<PageContextType>(
     () => ({

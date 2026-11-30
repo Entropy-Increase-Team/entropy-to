@@ -9,7 +9,14 @@ body {
   --radius-card: 20px;
   --card-outer-width: 480px;
   --card-inner-width: 384px;
+  /* Motion tokens (transitions.dev five-step scale, see `entropyDesignTokens.duration`) */
+  --duration-micro: 80ms;
+  --duration-quick: 150ms;
+  --duration-fast: 240ms;
+  --duration-medium: 320ms;
+  --duration-slow: 380ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: auto;
   margin: 0;
@@ -27,8 +34,9 @@ html[data-theme='dark'] body {
   @include colors.dark;
 }
 
+/* The flat phone page uses the platform page background; fields and buttons carry the card fill. */
 html[data-theme] body:not(.desktop) {
-  background: var(--color-bg-body);
+  background: var(--color-bg-body-base);
 }
 
 * {

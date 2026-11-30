@@ -1,9 +1,9 @@
 import { useState } from 'react';
+import { isMobile } from 'react-device-detect';
 import { useTranslation } from 'react-i18next';
 
 import SectionLayout from '@/Layout/SectionLayout';
 import TextLink from '@/components/TextLink';
-import usePlatform from '@/hooks/use-platform';
 import useTextHandler from '@/hooks/use-text-handler';
 import Button from '@/shared/components/Button';
 import { type TotpBindingState } from '@/types/guard';
@@ -12,7 +12,8 @@ import styles from './index.module.scss';
 
 const SecretSection = ({ secret, secretQrCode }: TotpBindingState) => {
   const { t } = useTranslation();
-  const { isMobile } = usePlatform();
+  // A phone or tablet cannot scan a QR code on its own screen, so this follows the device rather
+  // than the viewport-driven layout.
   const [isQrCodeFormat, setIsQrCodeFormat] = useState(!isMobile);
   const { copyText } = useTextHandler();
 

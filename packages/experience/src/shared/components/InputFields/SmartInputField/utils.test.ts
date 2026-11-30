@@ -38,7 +38,7 @@ describe('Smart Input Field Util Methods', () => {
       const props = getInputHtmlProps(enabledTypes, SignInIdentifier.Username);
       expect(props.type).toBe('text');
       expect(props.label).toBe('input.username / input.email / input.phone_number');
-      expect(props.autoComplete).toBe('username email tel');
+      expect(props.autoComplete).toBe('username');
     });
 
     it('Should return correct html props for email or phone', () => {
@@ -48,7 +48,7 @@ describe('Smart Input Field Util Methods', () => {
       );
       expect(props.type).toBe('text');
       expect(props.label).toBe('input.email / input.phone_number');
-      expect(props.autoComplete).toBe('email tel');
+      expect(props.autoComplete).toBe('username');
     });
   });
 });

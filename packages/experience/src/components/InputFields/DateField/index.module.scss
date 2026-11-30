@@ -14,8 +14,9 @@
     height: 44px;
     transition-property: border;
     transition-timing-function: ease-in-out;
-    transition-duration: 0.2s;
-    background: inherit;
+    transition-duration: var(--duration-quick);
+    background: var(--color-bg-float);
+    border-radius: min(var(--radius), 14px);
 
     .clickOverlay {
       position: absolute;

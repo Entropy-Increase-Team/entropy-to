@@ -1,7 +1,7 @@
 import type { SignInExperienceResponse, Platform } from '@experience/shared/types';
+import { getViewportPlatform } from '@experience/shared/utils/viewport';
 import { Theme, type AccountCenter, type UserProfileResponse } from '@logto/schemas';
 import { createContext } from 'react';
-import { isMobile } from 'react-device-detect';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-function
 const noop = () => {};
@@ -28,7 +28,7 @@ export type PageContextType = {
 const PageContext = createContext<PageContextType>({
   theme: Theme.Light,
   toast: '',
-  platform: isMobile ? 'mobile' : 'web',
+  platform: getViewportPlatform(),
   setTheme: noop,
   setToast: noop,
   experienceSettings: undefined,

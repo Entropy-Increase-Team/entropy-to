@@ -10,6 +10,20 @@
   }
 }
 
+:global(body.mobile) {
+  .wrapper {
+    flex: 0 0 auto;
+  }
+
+  .placeholderTop {
+    flex: 2;
+  }
+
+  .placeholderBottom {
+    flex: 3;
+  }
+}
+
 :global(body.desktop) {
   .wrapper {
     padding: _.unit(6) 0;

@@ -1,8 +1,8 @@
 import { Theme } from '@logto/schemas';
 import { noop } from '@silverhand/essentials';
 import { createContext } from 'react';
-import { isMobile } from 'react-device-detect';
 
+import { getViewportPlatform } from '@/shared/utils/viewport';
 import type { SignInExperienceResponse, Platform } from '@/types';
 
 export type PageContextType = {
@@ -25,7 +25,7 @@ export default createContext<PageContextType>({
   toast: '',
   theme: Theme.Light,
   loading: false,
-  platform: isMobile ? 'mobile' : 'web',
+  platform: getViewportPlatform(),
   termsAgreement: false,
   experienceSettings: undefined,
   isPreview: false,

@@ -12,7 +12,7 @@
     height: 44px;
     border-radius: var(--radius);
     border: _.border(var(--color-line-input, var(--color-line-border)));
-    background: transparent;
+    background: var(--color-bg-float);
     text-align: center;
     font: var(--font-mono-1);
     font-variant-numeric: tabular-nums;

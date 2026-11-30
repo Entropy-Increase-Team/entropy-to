@@ -39,7 +39,7 @@
   }
 
   .toggleButton {
-    transition: transform 0.2s ease-in-out;
+    transition: transform var(--duration-quick) var(--ease-out);
     position: relative;
     width: 20px;
     height: 20px;

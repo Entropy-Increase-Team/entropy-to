@@ -9,15 +9,17 @@
     overflow: hidden;
     transition-property: border;
     transition-timing-function: ease-in-out;
-    transition-duration: 0.2s;
-    background: inherit;
+    transition-duration: var(--duration-quick);
+    /* An explicit card fill keeps fields white on the flat phone page, as on the platform. */
+    background: var(--color-bg-float);
+    border-radius: min(var(--radius), 14px);
     align-items: stretch;
 
     // fix in safari input field line-height issue
     height: 44px;
 
     input {
-      transition: width 0.3s ease-in;
+      transition: width var(--duration-fast) var(--ease-out);
       padding: 0 _.unit(4);
       flex: 1;
       background: inherit;
@@ -29,7 +31,7 @@
 
       &::placeholder {
         color: var(--color-type-secondary);
-        transition: opacity 0.2s ease-out;
+        transition: opacity var(--duration-quick) var(--ease-out);
         opacity: 0%;
       }
 
@@ -126,6 +128,15 @@
   margin-inline-start: _.unit(0.5);
 }
 
+
+:global(body.mobile) {
+  .container {
+    .inputField {
+      /* A larger touch target on phones; the 16px text keeps iOS from zooming on focus. */
+      height: 48px;
+    }
+  }
+}
 
 :global(body.desktop) {
   .container {

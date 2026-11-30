@@ -16,7 +16,7 @@
     display: block;
     transition-property: border-color;
     transition-timing-function: ease-in-out;
-    transition-duration: 0.15s;
+    transition-duration: var(--duration-quick);
 
     legend {
       display: inline-block;
@@ -55,7 +55,7 @@
     pointer-events: none;
     top: 48%;
     transform: translateY(-50%);
-    transition: 0.2s ease-out;
+    transition: var(--duration-quick) var(--ease-out);
     transition-property: position, font, top, color;
     background-color: transparent;
     padding: 0 _.unit(1);
