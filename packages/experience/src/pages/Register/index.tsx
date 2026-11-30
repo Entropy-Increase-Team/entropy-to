@@ -114,7 +114,7 @@ const Register = () => {
   }
 
   return (
-    <LandingPageLayout title="description.create_your_account">
+    <LandingPageLayout title="description.create_your_account" cardTitle="register">
       <GoogleOneTap context="signup" />
       <SingleSignOnFormModeContextProvider>
         {signUpMethods.length > 0 && (

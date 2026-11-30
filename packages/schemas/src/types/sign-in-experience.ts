@@ -17,6 +17,7 @@ import {
   FriendlyCaptchaApiEndpoint,
   RecaptchaEnterpriseMode,
 } from '../foundations/jsonb-types/index.js';
+import { type TopBarBranding } from '../utils/appearance.js';
 import { type ToZodObject } from '../utils/zod.js';
 
 import { type SsoConnectorMetadata, ssoConnectorMetadataGuard } from './sso-connector.js';
@@ -74,6 +75,11 @@ export type FullSignInExperience = Omit<
    * and `type`) outside the sign-up field list, such as the account center profile page.
    */
   customProfileFieldCatalog?: Readonly<CustomProfileField[]>;
+  /**
+   * The brand of the top bar, resolved from the tenant sign-in experience only, so application and
+   * organization branding never change it.
+   */
+  topBarBranding?: TopBarBranding;
 };
 
 export const fullSignInExperienceGuard = SignInExperiences.guard
@@ -111,4 +117,11 @@ export const fullSignInExperienceGuard = SignInExperiences.guard
       .optional(),
     customProfileFields: CustomProfileFields.guard.array(),
     customProfileFieldCatalog: CustomProfileFields.guard.array().optional(),
+    topBarBranding: z
+      .object({
+        logoUrl: z.string().optional(),
+        darkLogoUrl: z.string().optional(),
+        brandName: z.string().optional(),
+      })
+      .optional(),
   }) satisfies ToZodObject<FullSignInExperience>;
