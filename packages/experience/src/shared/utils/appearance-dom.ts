@@ -1,6 +1,6 @@
 import {
   buildAppearanceCssVariables,
-  getAppearanceFontStylesheetUrl,
+  getAppearanceFontStylesheetUrls,
   resolveSignInExperienceAppearance,
   type Branding,
   type Color,
@@ -52,27 +52,29 @@ export const applyAppearanceToDocument = ({
   // eslint-disable-next-line @silverhand/fp/no-mutation -- updating root data attributes for CSS selectors
   document.documentElement.dataset.errorShake = resolved.motion.errorShake ? 'true' : 'false';
 
-  const fontUrl = getAppearanceFontStylesheetUrl(resolved.typography);
-  const existingLink = document.head.querySelector<HTMLLinkElement>(appearanceFontLinkSelector);
+  // Keep exactly one `<link>` per stylesheet the font preset needs (the SSR may have added them).
+  const fontUrls = getAppearanceFontStylesheetUrls(resolved.typography);
+  const existingLinks = [
+    ...document.head.querySelectorAll<HTMLLinkElement>(appearanceFontLinkSelector),
+  ];
 
-  if (!fontUrl) {
-    existingLink?.remove();
-    return;
-  }
-
-  if (existingLink) {
-    if (existingLink.href !== fontUrl) {
-      // eslint-disable-next-line @silverhand/fp/no-mutation -- updating stylesheet href when font preset changes
-      existingLink.href = fontUrl;
+  for (const link of existingLinks) {
+    if (!fontUrls.includes(link.getAttribute('href') ?? '')) {
+      link.remove();
     }
-    return;
   }
 
-  const linkElement = document.createElement('link');
-  // eslint-disable-next-line @silverhand/fp/no-mutation -- initializing dynamically created link element
-  linkElement.rel = 'stylesheet';
-  // eslint-disable-next-line @silverhand/fp/no-mutation -- initializing dynamically created link element
-  linkElement.href = fontUrl;
-  Reflect.set(linkElement.dataset, 'appearanceFont', 'true');
-  document.head.append(linkElement);
+  for (const fontUrl of fontUrls) {
+    if (existingLinks.some((link) => link.isConnected && link.getAttribute('href') === fontUrl)) {
+      continue;
+    }
+
+    const linkElement = document.createElement('link');
+    // eslint-disable-next-line @silverhand/fp/no-mutation -- initializing dynamically created link element
+    linkElement.rel = 'stylesheet';
+    // eslint-disable-next-line @silverhand/fp/no-mutation -- initializing dynamically created link element
+    linkElement.href = fontUrl;
+    Reflect.set(linkElement.dataset, 'appearanceFont', 'true');
+    document.head.append(linkElement);
+  }
 };

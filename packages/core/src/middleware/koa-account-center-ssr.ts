@@ -1,7 +1,7 @@
 import {
   type AccountCenterSsrData,
   buildAppearanceStyleSheet,
-  getAppearanceFontStylesheetUrl,
+  getAppearanceFontStylesheetUrls,
   resolveSignInExperienceAppearance,
 } from '@logto/schemas';
 import { conditionalArray, trySafe } from '@silverhand/essentials';
@@ -55,11 +55,13 @@ export default function koaAccountCenterSsr<StateT, ContextT extends WithI18nCon
         signInExperience.branding,
         signInExperience.hideLogtoBranding
       );
-      const fontStylesheetUrl = getAppearanceFontStylesheetUrl(resolvedAppearance.typography);
+      const fontStylesheetUrls = getAppearanceFontStylesheetUrls(resolvedAppearance.typography);
       const appearanceCss = buildAppearanceStyleSheet(resolvedAppearance, signInExperience.color);
       const headInjections = conditionalArray<string>(
-        fontStylesheetUrl &&
-          `<link rel="stylesheet" href="${escapeHtmlAttributeValue(fontStylesheetUrl)}" data-appearance-font="true">`,
+        ...fontStylesheetUrls.map(
+          (url) =>
+            `<link rel="stylesheet" href="${escapeHtmlAttributeValue(url)}" data-appearance-font="true">`
+        ),
         `<style data-appearance-tokens>${appearanceCss.replaceAll(/<\/(style)/gi, '<\\/$1')}</style>`
       );
 

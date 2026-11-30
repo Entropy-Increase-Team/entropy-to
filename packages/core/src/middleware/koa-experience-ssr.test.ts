@@ -377,7 +377,13 @@ describe('koaExperienceSsr()', () => {
 
     expect(ctx.body).toContain('<title>熵增账号中心</title>');
     expect(ctx.body).not.toContain('data-ssr-favicon');
-    expect(ctx.body).toContain('data-appearance-font="true"');
+    expect(ctx.body).toContain(
+      '<link rel="stylesheet" href="/fonts/noto-sans-sc/index.css" data-appearance-font="true">'
+    );
+    expect(ctx.body).toContain(
+      '<link rel="stylesheet" href="/fonts/jetbrains-mono/index.css" data-appearance-font="true">'
+    );
+    expect(ctx.body).not.toContain('fonts.googleapis.com');
     expect(ctx.body).toContain('<style data-appearance-tokens>');
     expect(ctx.body).toContain('--color-bg-float-base: #f4f4f6;');
     expect(ctx.body).toContain('--color-bg-float: #161920;');
