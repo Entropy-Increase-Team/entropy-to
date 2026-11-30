@@ -367,6 +367,10 @@ describe('sign-in experience parser', () => {
     expect(Object.keys(formData.appearance.motion ?? {})).toEqual(
       expect.arrayContaining(['reduced', 'errorShake'])
     );
+    expect(formData.appearance.topBar).toMatchObject({ logoUrl: '', darkLogoUrl: '' });
+    expect(Object.keys(formData.appearance.card ?? {})).toEqual(
+      expect.arrayContaining(['signInTitle', 'registerTitle', 'subtitle'])
+    );
     expect(formData.branding).toMatchObject({ brandName: '', tagline: '', adaptiveLogo: false });
 
     const payload = sieFormDataParser.toSignInExperience(formData);
@@ -383,7 +387,7 @@ describe('sign-in experience parser', () => {
     });
 
     expect(formData.appearance.preset).toBe('entropy');
-    expect(formData.appearance.topBar).toEqual({ enabled: true });
+    expect(formData.appearance.topBar).toEqual({ enabled: true, logoUrl: '', darkLogoUrl: '' });
     expect(formData.appearance.motion).toEqual({});
     expect(sieFormDataParser.toSignInExperience(formData).appearance).toStrictEqual({
       preset: 'entropy',
