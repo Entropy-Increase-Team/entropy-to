@@ -46,6 +46,12 @@
 - **手机端控件**：输入框与按钮 48px、16px 字号（防 iOS 聚焦缩放）；字段外壳显式使用 `--color-bg-float` 卡片底色，不能依赖 `background: inherit`。
 - **卡片表面**：卡片与分组容器使用 `--color-bg-float` + `--color-line-border` 发丝线，禁止使用页面色 `--color-bg-body`（暗色下与页面同色会“消失”）。
 
+### 2.5 顶栏品牌与登录卡片文字（顶栏 = 平台，卡片 = 应用）
+- **数据**：`appearance.topBar.{logoUrl,darkLogoUrl,brandName}` 是顶栏专属品牌，留空回退租户 `branding`；`appearance.card.{signInTitle,registerTitle,subtitle}` 是按语言（`languageTagGuard` 为键）配置的卡片文字，未配置的语言用默认文案。均为 jsonb 字段扩展，无需迁移。
+- **服务端**：`getFullSignInExperience` 在合并应用/组织覆盖之前，由 `keepTenantTopBar`（`libraries/sign-in-experience/branding.ts`）从租户层计算 `topBarBranding` 并保留租户的 `appearance.topBar`，因此应用/组织品牌只影响卡片。新增响应字段必须同步加入 `fullSignInExperienceGuard`，否则 `koaGuard` 会把它剥离。
+- **前端**：`components/ExperienceTopBar/utils.ts` 的 `resolveTopBarBrand` 优先使用 `topBarBranding`（Console 预览不下发时回退本地解析）；卡片头部若与顶栏 logo/名称相同则不重复显示；`pickLocalizedText` 做语言匹配（精确 → 去区域 → 区域变体，不跨区域）。
+- **Console**：`components/CardTextFields` 为租户/应用/组织三处共用的按语言编辑器，整体读写 `appearance.card.*` 映射（清空即删除该语言）；`normalizeAppearanceForForm` 依据 zod shape 补齐键，并把顶栏 logo 默认设为 `''`（非受控 URL 输入框从 DOM 读到空串）。
+
 ---
 
 ## 3. 国际化（i18n）双包体系与同步流程
