@@ -98,6 +98,21 @@ const sign_in_exp = {
     top_bar_home_url: 'Ana sayfa bağlantı URL',
     top_bar_home_label: 'Ana sayfa bağlantı etiketi',
     top_bar_home_label_placeholder: 'Ana sayfaya dön',
+    top_bar_logo: 'Üst çubuk logosu',
+    top_bar_logo_tip:
+      'Her sayfanın üst çubuğunda gösterilir. Marka logosunu kullanmak için boş bırakın. Uygulama ve organizasyon markalaması üst çubuğu asla değiştirmez.',
+    top_bar_brand_name: 'Üst çubuk marka adı',
+    top_bar_brand_name_placeholder: 'Varsayılan olarak marka adı',
+    card_text: 'Giriş kartı metni',
+    card_text_tip:
+      'Her dil için giriş kartının başlığını ve alt başlığını ayarlayın. Metni olmayan diller varsayılan metni kullanır.',
+    card_text_language: 'Dil',
+    card_sign_in_title: 'Giriş sayfası başlığı',
+    card_register_title: 'Hesap oluşturma sayfası başlığı',
+    card_subtitle: 'Alt başlık',
+    card_title_placeholder: 'Varsayılan başlık',
+    card_subtitle_placeholder: 'Varsayılan olarak slogan',
+    card_text_configured: 'Yapılandırıldı: {{languages}}',
     background: 'Arka plan stili',
     bg_solid: 'Düz renk',
     bg_tech_grid: 'Teknik ızgara',
@@ -145,6 +160,12 @@ const sign_in_exp = {
     inherit_tenant: 'Kiracı varsayılanını devral',
   },
   branding_uploads: {
+    top_bar_logo: {
+      title: 'Üst çubuk logosu',
+      url: "Üst çubuk logosu URL'si",
+      url_placeholder: 'https://your.cdn.domain/logo.png',
+      error: 'Üst çubuk logosu: {{error}}',
+    },
     app_logo: {
       title: 'Uygulama logosu',
       url: "Uygulama logosu URL'si",

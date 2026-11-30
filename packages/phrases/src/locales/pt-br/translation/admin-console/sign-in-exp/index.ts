@@ -99,6 +99,21 @@ const sign_in_exp = {
     top_bar_home_url: 'URL da página inicial',
     top_bar_home_label: 'Texto do link inicial',
     top_bar_home_label_placeholder: 'Voltar ao início',
+    top_bar_logo: 'Logotipo da barra superior',
+    top_bar_logo_tip:
+      'Exibido na barra superior de todas as páginas. Deixe em branco para usar o logotipo da marca. A identidade visual de aplicativos e organizações nunca altera a barra superior.',
+    top_bar_brand_name: 'Nome da marca na barra superior',
+    top_bar_brand_name_placeholder: 'Padrão: nome da marca',
+    card_text: 'Texto do cartão de login',
+    card_text_tip:
+      'Defina o título e o subtítulo do cartão de login para cada idioma. Idiomas sem texto usam o texto padrão.',
+    card_text_language: 'Idioma',
+    card_sign_in_title: 'Título da página de login',
+    card_register_title: 'Título da página de criação de conta',
+    card_subtitle: 'Subtítulo',
+    card_title_placeholder: 'Título padrão',
+    card_subtitle_placeholder: 'Padrão: slogan',
+    card_text_configured: 'Configurado: {{languages}}',
     background: 'Estilo de fundo',
     bg_solid: 'Sólido',
     bg_tech_grid: 'Grade técnica',
@@ -146,6 +161,12 @@ const sign_in_exp = {
     inherit_tenant: 'Herdar padrão do locatário',
   },
   branding_uploads: {
+    top_bar_logo: {
+      title: 'Logotipo da barra superior',
+      url: 'URL do logotipo da barra superior',
+      url_placeholder: 'https://your.cdn.domain/logo.png',
+      error: 'Logotipo da barra superior: {{error}}',
+    },
     app_logo: {
       title: 'Logo do aplicativo',
       url: 'URL do logo do aplicativo',

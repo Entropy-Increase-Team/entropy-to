@@ -96,6 +96,21 @@ const sign_in_exp = {
     top_bar_home_url: 'رابط الصفحة الرئيسية',
     top_bar_home_label: 'نص رابط الرئيسية',
     top_bar_home_label_placeholder: 'العودة للرئيسية',
+    top_bar_logo: 'شعار الشريط العلوي',
+    top_bar_logo_tip:
+      'يظهر في الشريط العلوي لكل صفحة. اتركه فارغًا لاستخدام شعار العلامة التجارية. لا تغيّر العلامة التجارية للتطبيقات والمؤسسات الشريط العلوي أبدًا.',
+    top_bar_brand_name: 'اسم العلامة التجارية في الشريط العلوي',
+    top_bar_brand_name_placeholder: 'افتراضيًا اسم العلامة التجارية',
+    card_text: 'نص بطاقة تسجيل الدخول',
+    card_text_tip:
+      'حدّد عنوان بطاقة تسجيل الدخول وعنوانها الفرعي لكل لغة. تستخدم اللغات التي لا تحتوي على نص النص الافتراضي.',
+    card_text_language: 'اللغة',
+    card_sign_in_title: 'عنوان صفحة تسجيل الدخول',
+    card_register_title: 'عنوان صفحة إنشاء الحساب',
+    card_subtitle: 'العنوان الفرعي',
+    card_title_placeholder: 'العنوان الافتراضي',
+    card_subtitle_placeholder: 'افتراضيًا الشعار النصي',
+    card_text_configured: 'تم الإعداد: {{languages}}',
     background: 'نمط الخلفية',
     bg_solid: 'لون ثابت',
     bg_tech_grid: 'شبكة تقنية',
@@ -143,6 +158,12 @@ const sign_in_exp = {
     inherit_tenant: 'وراثة افتراضي المستأجر',
   },
   branding_uploads: {
+    top_bar_logo: {
+      title: 'شعار الشريط العلوي',
+      url: 'رابط شعار الشريط العلوي',
+      url_placeholder: 'https://your.cdn.domain/logo.png',
+      error: 'شعار الشريط العلوي: {{error}}',
+    },
     app_logo: {
       title: 'شعار التطبيق',
       url: 'رابط شعار التطبيق',

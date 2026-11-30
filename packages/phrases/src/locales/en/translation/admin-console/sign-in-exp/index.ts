@@ -98,6 +98,21 @@ const sign_in_exp = {
     top_bar_home_url: 'Home link URL',
     top_bar_home_label: 'Home link label',
     top_bar_home_label_placeholder: 'Back to home',
+    top_bar_logo: 'Top bar logo',
+    top_bar_logo_tip:
+      'Shown in the top bar of every page. Leave empty to use the brand logo. Application and organization branding never change the top bar.',
+    top_bar_brand_name: 'Top bar brand name',
+    top_bar_brand_name_placeholder: 'Defaults to the brand name',
+    card_text: 'Sign-in card text',
+    card_text_tip:
+      'Set the title and subtitle of the sign-in card for each language. Languages without text use the default text.',
+    card_text_language: 'Language',
+    card_sign_in_title: 'Sign-in page title',
+    card_register_title: 'Create account page title',
+    card_subtitle: 'Subtitle',
+    card_title_placeholder: 'Default title',
+    card_subtitle_placeholder: 'Defaults to the tagline',
+    card_text_configured: 'Configured: {{languages}}',
     background: 'Background style',
     bg_solid: 'Solid',
     bg_tech_grid: 'Tech grid',
@@ -145,6 +160,12 @@ const sign_in_exp = {
     inherit_tenant: 'Inherit tenant default',
   },
   branding_uploads: {
+    top_bar_logo: {
+      title: 'Top bar logo',
+      url: 'Top bar logo URL',
+      url_placeholder: 'https://your.cdn.domain/logo.png',
+      error: 'Top bar logo: {{error}}',
+    },
     app_logo: {
       title: 'App logo',
       url: 'App logo URL',

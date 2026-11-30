@@ -391,6 +391,27 @@ describe('sign-in experience parser', () => {
     });
   });
 
+  it('trims card text and drops empty languages and an untouched top bar brand on submit', () => {
+    const formData = sieFormDataParser.fromSignInExperience(mockSignInExperience);
+
+    const payload = sieFormDataParser.toSignInExperience({
+      ...formData,
+      appearance: {
+        ...formData.appearance,
+        topBar: { ...formData.appearance.topBar, brandName: ' Entropy ', logoUrl: '' },
+        card: {
+          ...formData.appearance.card,
+          signInTitle: { 'zh-CN': ' 登录熵增 ', en: '  ' },
+        },
+      },
+    });
+
+    expect(payload.appearance).toStrictEqual({
+      topBar: { brandName: 'Entropy' },
+      card: { signInTitle: { 'zh-CN': '登录熵增' } },
+    });
+  });
+
   it('should throw on invalid primary sign-up identifiers', () => {
     expect(() =>
       sieFormDataParser.fromSignInExperience({
