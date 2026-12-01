@@ -40,6 +40,10 @@ const action = {
   done: 'Bitti',
   close: 'Kapat',
   clear: 'Temizle',
+  switch_to_light_theme: 'Açık temaya geç',
+  switch_to_dark_theme: 'Koyu temaya geç',
+  light_theme: 'Açık',
+  dark_theme: 'Koyu',
 };
 
 export default Object.freeze(action);

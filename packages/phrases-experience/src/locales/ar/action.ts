@@ -40,6 +40,10 @@ const action = {
   done: 'تم',
   close: 'إغلاق',
   clear: 'مسح',
+  switch_to_light_theme: 'التبديل إلى الوضع الفاتح',
+  switch_to_dark_theme: 'التبديل إلى الوضع الداكن',
+  light_theme: 'فاتح',
+  dark_theme: 'داكن',
 };
 
 export default Object.freeze(action);

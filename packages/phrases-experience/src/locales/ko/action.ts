@@ -40,6 +40,10 @@ const action = {
   done: '완료',
   close: '닫기',
   clear: '지우기',
+  switch_to_light_theme: '라이트 모드로 전환',
+  switch_to_dark_theme: '다크 모드로 전환',
+  light_theme: '라이트',
+  dark_theme: '다크',
 };
 
 export default Object.freeze(action);

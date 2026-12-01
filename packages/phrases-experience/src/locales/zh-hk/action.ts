@@ -40,6 +40,10 @@ const action = {
   done: '完成',
   close: '關閉',
   clear: '清除',
+  switch_to_light_theme: '切換至淺色模式',
+  switch_to_dark_theme: '切換至深色模式',
+  light_theme: '淺色模式',
+  dark_theme: '深色模式',
 };
 
 export default Object.freeze(action);

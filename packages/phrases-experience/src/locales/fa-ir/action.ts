@@ -40,6 +40,10 @@ const action = {
   done: 'انجام شد',
   close: 'بستن',
   clear: 'پاک کردن',
+  switch_to_light_theme: 'تغییر به پوسته روشن',
+  switch_to_dark_theme: 'تغییر به پوسته تیره',
+  light_theme: 'روشن',
+  dark_theme: 'تیره',
 };
 
 export default Object.freeze(action);

@@ -40,6 +40,10 @@ const action = {
   done: 'Terminé',
   close: 'Fermer',
   clear: 'Effacer',
+  switch_to_light_theme: 'Passer au thème clair',
+  switch_to_dark_theme: 'Passer au thème sombre',
+  light_theme: 'Clair',
+  dark_theme: 'Sombre',
 };
 
 export default Object.freeze(action);

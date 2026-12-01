@@ -40,6 +40,10 @@ const action = {
   done: '完了',
   close: '閉じる',
   clear: 'クリア',
+  switch_to_light_theme: 'ライトモードに切り替え',
+  switch_to_dark_theme: 'ダークモードに切り替え',
+  light_theme: 'ライト',
+  dark_theme: 'ダーク',
 };
 
 export default Object.freeze(action);
