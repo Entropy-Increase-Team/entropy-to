@@ -18,7 +18,7 @@
     cursor: pointer;
     inset: 0;
     background-color: var(--color-neutral-90);
-    transition: 0.3s;
+    transition: var(--duration-fast) var(--ease-out);
     border-radius: 12px;
 
     &::before {
@@ -29,7 +29,7 @@
       left: 2px;
       bottom: 2px;
       background-color: #fff;
-      transition: 0.3s;
+      transition: var(--duration-fast) var(--ease-out);
       border-radius: 50%;
       box-shadow: 0 3px 7px rgba(0, 0, 0, 12%);
     }

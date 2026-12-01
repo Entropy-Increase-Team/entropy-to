@@ -39,6 +39,13 @@
 - **自动 Step-Up 状态恢复机**：当调用 `/api/my-account/*` 收到 `401 insufficient_user_authentication`（或客户端检测到 `auth_time` 即将过期）时，自动将待执行动作序列化至 `sessionStorage`（`phase: 'authorizing'`），发起带 `acr_values` 与 `max_age` 的 OIDC 重认证，回调 `/account?code=...` 后自动单次恢复提交原修改请求。
 - **`@logto/elements`**：基于 Lit 3 构建的标准 Shadow DOM Web Components（`<logto-account-center>` 等），支持任意前端框架或通过 `@lit/react` 嵌入第三方业务系统。
 
+### 2.4 设计 Token 与响应式断点（experience / account 共用）
+- **Token 唯一来源**：`@logto/schemas` 的 `entropyDesignTokens`（`packages/schemas/src/utils/entropy-design-tokens.ts`）对齐 `entropy-platform-web` 的平台工作面 Token；`entropy` / `minimal` 外观预设由它生成，`packages/experience/src/shared/scss/_colors.scss` 的色板由 `design-tokens.test.ts` 逐项比对守护。平台改色时先改 TS Token，再改 SCSS，测试会指出遗漏。
+- **动效**：统一使用 `normalized.scss` 中的 `--duration-{micro,quick,fast,medium,slow}`（80/150/240/320/380ms）与 `--ease-out`，禁止再写死 `0.2s` / `0.3s`。
+- **手机布局按视口而非 UA**：宽度 `< 640px` 时 `body.mobile`，否则 `body.desktop`；首屏脚本（两个包的 `index.html`）与 `shared/utils/viewport.ts`（`PageContext` 监听断点实时切换）共同维护。Console 预览模式下平台由预览方指定，不监听视口。需要“设备”语义的逻辑（如 TOTP 默认展示二维码）直接用 `react-device-detect`。
+- **手机端控件**：输入框与按钮 48px、16px 字号（防 iOS 聚焦缩放）；字段外壳显式使用 `--color-bg-float` 卡片底色，不能依赖 `background: inherit`。
+- **卡片表面**：卡片与分组容器使用 `--color-bg-float` + `--color-line-border` 发丝线，禁止使用页面色 `--color-bg-body`（暗色下与页面同色会“消失”）。
+
 ---
 
 ## 3. 国际化（i18n）双包体系与同步流程

@@ -21,7 +21,7 @@
       width: 20px;
       height: 20px;
       color: var(--color-type-secondary);
-      transition: transform 0.2s ease-in-out;
+      transition: transform var(--duration-quick) var(--ease-out);
 
       &:focus-visible {
         border-radius: 6px;

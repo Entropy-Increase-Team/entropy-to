@@ -42,7 +42,7 @@
   border: none;
   background: var(--color-bg-body);
   opacity: 0%;
-  transition: opacity 0.2s ease-in-out;
+  transition: opacity var(--duration-quick) var(--ease-out);
 
   &.loaded {
     opacity: 100%;
@@ -57,7 +57,7 @@
 :global {
   .ReactModal__Content[id='iframe-modal'] {
     transform: translateY(100%);
-    transition: transform 0.3s ease-in-out;
+    transition: transform var(--duration-fast) var(--ease-out);
   }
 
   .ReactModal__Content--after-open[id='iframe-modal'] {

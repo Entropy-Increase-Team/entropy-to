@@ -1,6 +1,5 @@
-import { type ReactNode, useContext } from 'react';
+import { type ReactNode } from 'react';
 
-import PageContext from '@/Providers/PageContextProvider/PageContext';
 import PageMeta from '@/shared/components/PageMeta';
 import type { Props as PageMetaProps } from '@/shared/components/PageMeta';
 
@@ -11,17 +10,17 @@ type Props = {
   readonly pageMeta: PageMetaProps;
 };
 
-const FirstScreenLayout = ({ children, pageMeta }: Props) => {
-  const { platform } = useContext(PageContext);
-
-  return (
-    <>
-      <PageMeta {...pageMeta} />
-      {platform === 'web' && <div className={styles.placeholderTop} />}
-      <div className={styles.wrapper}>{children}</div>
-      {platform === 'web' && <div className={styles.placeholderBottom} />}
-    </>
-  );
-};
+/**
+ * The spacers around the content center it vertically, slightly above the middle. On a phone they
+ * shrink to nothing when the on-screen keyboard reduces the viewport.
+ */
+const FirstScreenLayout = ({ children, pageMeta }: Props) => (
+  <>
+    <PageMeta {...pageMeta} />
+    <div className={styles.placeholderTop} />
+    <div className={styles.wrapper}>{children}</div>
+    <div className={styles.placeholderBottom} />
+  </>
+);
 
 export default FirstScreenLayout;

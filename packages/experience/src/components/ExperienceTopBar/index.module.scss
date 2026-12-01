@@ -6,7 +6,9 @@
   z-index: 20;
   flex-shrink: 0;
   width: 100%;
-  height: 56px;
+  /* Clear the notch when the page runs edge to edge (`viewport-fit=cover`), e.g. in an app web view. */
+  height: calc(56px + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
   border-bottom: 1px solid var(--color-line-divider);
   background: color-mix(in srgb, var(--color-bg-float-base) 82%, transparent);
   backdrop-filter: blur(12px);
@@ -37,7 +39,7 @@
   border-radius: var(--radius);
   padding: _.unit(1) _.unit(1.5);
   margin-inline-start: -#{_.unit(1.5)};
-  transition: background 150ms ease;
+  transition: background var(--duration-quick) var(--ease-out);
 
   &:hover {
     background: var(--color-overlay-neutral-hover);
@@ -60,8 +62,7 @@
 }
 
 .brandName {
-  font: var(--font-label-2);
-  font-weight: 600;
+  font: 600 15px/20px var(--font-family-sans);
   letter-spacing: -0.015em;
   color: var(--color-type-primary);
   white-space: nowrap;
@@ -75,7 +76,7 @@
   text-decoration: none;
   padding: _.unit(1.5) _.unit(2.5);
   border-radius: var(--radius);
-  transition: color 150ms ease, background 150ms ease;
+  transition: color var(--duration-quick) var(--ease-out), background var(--duration-quick) var(--ease-out);
 
   &:hover {
     color: var(--color-type-primary);
@@ -84,29 +85,42 @@
 }
 
 .themeToggle {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 36px;
   height: 36px;
   padding: 0;
-  border: 1px solid var(--color-line-border);
+  border: 1px solid transparent;
   border-radius: var(--radius);
-  background: var(--color-bg-float);
-  color: var(--color-type-primary);
+  background: transparent;
+  color: var(--color-type-secondary);
   cursor: pointer;
   transition:
-    background 150ms ease,
-    border-color 150ms ease,
-    transform 150ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+    background var(--duration-quick) var(--ease-out),
+    color var(--duration-quick) var(--ease-out),
+    transform var(--duration-quick) var(--ease-out);
 
   &:hover {
     background: var(--color-overlay-neutral-hover);
-    border-color: var(--color-line-border-strong, var(--color-line-border));
+    color: var(--color-type-primary);
   }
 
   &:active {
     transform: scale(0.95);
+  }
+
+  /* An invisible 44px hit area on touch screens without enlarging the icon button. */
+  @media (pointer: coarse) {
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: 44px;
+      height: 44px;
+      transform: translate(-50%, -50%);
+    }
   }
 
   &:focus-visible {
@@ -118,16 +132,11 @@
 
 :global(body.mobile) {
   .topBar {
-    height: 52px;
-    background: color-mix(in srgb, var(--color-bg-body) 88%, transparent);
+    height: calc(52px + env(safe-area-inset-top));
+    background: color-mix(in srgb, var(--color-bg-body-base) 86%, transparent);
   }
 
   .inner {
     padding: 0 _.unit(4);
-  }
-
-  .themeToggle {
-    width: 44px;
-    height: 44px;
   }
 }

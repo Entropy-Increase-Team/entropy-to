@@ -14,15 +14,15 @@
   appearance: none;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background 150ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
-    border-color 150ms ease,
-    transform 150ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+    background var(--duration-quick) var(--ease-out),
+    border-color var(--duration-quick) var(--ease-out),
+    transform var(--duration-quick) var(--ease-out);
   user-select: none;
   overflow: hidden;
 
   .content {
     position: relative;
-    transition: padding-inline-start 0.2s ease;
+    transition: padding-inline-start var(--duration-quick) var(--ease-out);
 
     .icon {
       font-size: 0;
@@ -31,7 +31,7 @@
       pointer-events: none;
       inset-inline-start: 0;
       opacity: 0%;
-      transition: opacity 0.2s ease;
+      transition: opacity var(--duration-quick) var(--ease-out);
     }
 
     &.iconVisible {
@@ -78,8 +78,8 @@
 }
 
 .secondary {
-  border: _.border(var(--color-line-border));
-  background: transparent;
+  border: _.border(var(--color-line-border-strong, var(--color-line-border)));
+  background: var(--color-bg-float);
   color: var(--color-type-primary);
 
   &.disabled:not(.loading),
@@ -96,7 +96,7 @@
 .danger {
   border: none;
   background: var(--color-danger-default);
-  color: var(--color-static-white);
+  color: var(--color-danger-foreground, var(--color-static-white));
 
   &.disabled:not(.loading),
   &:disabled:not(.loading) {
@@ -110,6 +110,14 @@
 
   &.loadingActive {
     background-color: var(--color-danger-hover);
+  }
+}
+
+:global(body.mobile) {
+  /* stylelint-disable-next-line no-descending-specificity -- phone touch target override */
+  .button {
+    min-height: 48px;
+    height: 48px;
   }
 }
 

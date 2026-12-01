@@ -1,7 +1,8 @@
 import { Theme } from '@logto/schemas';
-import { useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
+import { subscribeViewportPlatform } from '@/shared/utils/viewport';
 import type { SignInExperienceResponse, Platform } from '@/types';
 
 import type { PageContextType } from './PageContext';
@@ -48,6 +49,16 @@ const PageContextProvider = ({ children, preset }: Props) => {
   >(preset?.experienceSettings ?? undefined);
 
   const isPreview = searchParameters.get('preview') === 'true';
+  const isPlatformPreset = Boolean(preset?.platform);
+
+  // The layout follows the viewport width. In preview mode, the console picks the platform instead.
+  useEffect(() => {
+    if (isPreview || isPlatformPreset) {
+      return;
+    }
+
+    return subscribeViewportPlatform(setPlatform);
+  }, [isPlatformPreset, isPreview]);
 
   const pageContext = useMemo<PageContextType>(
     () => ({
