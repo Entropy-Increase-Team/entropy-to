@@ -18,6 +18,9 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "topBarBranding": {
+                      "description": "The logo, dark logo, and brand name of the top bar, resolved from the tenant sign-in experience only (its top bar settings, then the tenant branding). Application and organization branding never change it."
+                    },
                     "mfa": {
                       "properties": {
                         "verificationCodeEnrollment": {

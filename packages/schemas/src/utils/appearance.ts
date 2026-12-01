@@ -1,10 +1,12 @@
 import { generateBrandColorStates } from '@logto/core-kit';
+import { conditional } from '@silverhand/essentials';
 
 import {
   type AppearancePreset,
   type Branding,
   type Color,
   type FooterBranding,
+  type LocalizedText,
   type SignInExperienceAppearance,
 } from '../foundations/jsonb-types/sign-in-experience.js';
 import { Theme } from '../types/theme.js';
@@ -48,6 +50,15 @@ const resolveTopBar = (
   showThemeToggle: topBar?.showThemeToggle ?? defaults.showThemeToggle,
   homeUrl: topBar?.homeUrl,
   homeLabel: topBar?.homeLabel,
+  logoUrl: topBar?.logoUrl,
+  darkLogoUrl: topBar?.darkLogoUrl,
+  brandName: topBar?.brandName,
+});
+
+const resolveCard = (card: SignInExperienceAppearance['card']): ResolvedAppearance['card'] => ({
+  signInTitle: card?.signInTitle,
+  registerTitle: card?.registerTitle,
+  subtitle: card?.subtitle,
 });
 
 const resolveBackground = (
@@ -114,6 +125,7 @@ export const resolveSignInExperienceAppearance = (
     headerAlignment: appearance?.headerAlignment ?? defaults.headerAlignment,
     cardWidth: appearance?.cardWidth ?? defaults.cardWidth,
     topBar: resolveTopBar(appearance?.topBar, defaults.topBar),
+    card: resolveCard(appearance?.card),
     background: resolveBackground(appearance?.background, defaults.background),
     hero: resolveHero(appearance?.hero),
     surface: resolveSurface(appearance?.surface, defaults.surface),
@@ -260,4 +272,68 @@ export const buildAppearanceStyleSheet = (
     serializeCssBlock('html[data-theme="light"] body, body.light', lightVariables),
     serializeCssBlock('html[data-theme="dark"] body, body.dark', darkVariables),
   ].join('\n');
+};
+
+export type TopBarBranding = {
+  logoUrl?: string;
+  darkLogoUrl?: string;
+  brandName?: string;
+};
+
+const nonEmpty = (value?: string): string | undefined => conditional(value?.trim());
+
+/**
+ * The brand of the top bar: its own logo and name, falling back to the given (tenant) branding.
+ *
+ * A top bar logo replaces the branding logo pair as a whole, so a dark branding logo never pairs
+ * with an unrelated top bar logo.
+ */
+export const resolveTopBarBranding = (
+  appearance?: SignInExperienceAppearance,
+  branding?: Branding
+): TopBarBranding => {
+  const topBar = appearance?.topBar;
+  const ownLogoUrl = nonEmpty(topBar?.logoUrl);
+  const ownDarkLogoUrl = nonEmpty(topBar?.darkLogoUrl);
+  const hasOwnLogo = Boolean(ownLogoUrl ?? ownDarkLogoUrl);
+
+  return {
+    logoUrl: hasOwnLogo ? ownLogoUrl : nonEmpty(branding?.logoUrl),
+    darkLogoUrl: hasOwnLogo ? ownDarkLogoUrl : nonEmpty(branding?.darkLogoUrl),
+    brandName: nonEmpty(topBar?.brandName) ?? nonEmpty(branding?.brandName),
+  };
+};
+
+/**
+ * Picks the text for a language from a per-language map: the exact tag first (case-insensitive),
+ * then the same language without a region (`zh` for `zh-CN`) or, for a language without a region,
+ * any regional variant (`en-US` for `en`). Returns `undefined` when nothing matches, so the caller
+ * shows its default text. Two different regions never match each other.
+ */
+export const pickLocalizedText = (
+  texts: LocalizedText | undefined,
+  language: string
+): string | undefined => {
+  if (!texts) {
+    return;
+  }
+
+  const entries = Object.entries(texts).filter(
+    (entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].trim() !== ''
+  );
+  const normalized = language.toLowerCase();
+  const exact = entries.find(([tag]) => tag.toLowerCase() === normalized);
+
+  if (exact) {
+    return exact[1].trim();
+  }
+
+  // Only fall back across regions when one side has no region, so `zh-TW` never shows `zh-CN` text.
+  const [base = ''] = normalized.split('-');
+  const sameLanguage = entries.find(([tag]) => {
+    const lowerTag = tag.toLowerCase();
+    return lowerTag === base || (!normalized.includes('-') && lowerTag.startsWith(`${base}-`));
+  });
+
+  return sameLanguage?.[1].trim();
 };

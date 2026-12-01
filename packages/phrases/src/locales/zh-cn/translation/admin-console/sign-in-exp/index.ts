@@ -93,6 +93,20 @@ const sign_in_exp = {
     top_bar_home_url: '返回主页链接',
     top_bar_home_label: '返回主页文案',
     top_bar_home_label_placeholder: '返回主页',
+    top_bar_logo: '顶栏 Logo',
+    top_bar_logo_tip:
+      '显示在每个页面的顶栏。留空则使用品牌 Logo。应用和组织的品牌设置不会改变顶栏。',
+    top_bar_brand_name: '顶栏品牌名称',
+    top_bar_brand_name_placeholder: '默认使用品牌名称',
+    card_text: '登录卡片文字',
+    card_text_tip: '为每种语言设置登录卡片的标题和副标题，未填写的语言使用默认文案。',
+    card_text_language: '语言',
+    card_sign_in_title: '登录页标题',
+    card_register_title: '注册页标题',
+    card_subtitle: '副标题',
+    card_title_placeholder: '使用默认标题',
+    card_subtitle_placeholder: '默认使用品牌标语',
+    card_text_configured: '已配置：{{languages}}',
     background: '背景样式',
     bg_solid: '纯色',
     bg_tech_grid: '工程网格',
@@ -140,6 +154,12 @@ const sign_in_exp = {
     inherit_tenant: '继承租户默认',
   },
   branding_uploads: {
+    top_bar_logo: {
+      title: '顶栏 Logo',
+      url: '顶栏 Logo URL',
+      url_placeholder: 'https://your.cdn.domain/logo.png',
+      error: '顶栏 Logo：{{error}}',
+    },
     app_logo: {
       title: '应用 logo',
       url: '应用 logo URL',

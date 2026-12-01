@@ -1,13 +1,27 @@
-import { type ResolvedAppearance, type Theme } from '@logto/schemas';
-import { conditional } from '@silverhand/essentials';
+import {
+  resolveTopBarBranding,
+  Theme,
+  type ResolvedAppearance,
+  type TopBarBranding,
+} from '@logto/schemas';
 
-import { getBrandingLogoUrl } from '@/shared/utils/logo';
 import { type SignInExperienceResponse } from '@/types';
 
 export type TopBarBrand = {
   logoUrl?: string;
   brandName?: string;
+  /** Invert a light-only logo in dark mode, when the tenant asked for an adaptive logo. */
+  isAdaptiveLogo: boolean;
 };
+
+/**
+ * The tenant (platform) brand of the top bar. The server resolves it from the tenant sign-in
+ * experience only (`topBarBranding`); the console preview does not send it, so fall back to
+ * resolving it from the appearance and branding being previewed.
+ */
+const getTopBarBranding = (experienceSettings: SignInExperienceResponse): TopBarBranding =>
+  experienceSettings.topBarBranding ??
+  resolveTopBarBranding(experienceSettings.appearance, experienceSettings.branding);
 
 /**
  * The logo and brand name the top bar shows, or `undefined` when the top bar is turned off.
@@ -26,13 +40,16 @@ export const resolveTopBarBrand = ({
     return;
   }
 
-  const {
-    branding,
-    color: { isDarkModeEnabled },
-  } = experienceSettings;
+  const { logoUrl, darkLogoUrl, brandName } = getTopBarBranding(experienceSettings);
+  const isDark = experienceSettings.color.isDarkModeEnabled && theme === Theme.Dark;
 
   return {
-    logoUrl: conditional(getBrandingLogoUrl({ theme, branding, isDarkModeEnabled })),
-    brandName: conditional(branding.brandName?.trim()),
+    logoUrl: isDark ? (darkLogoUrl ?? logoUrl) : (logoUrl ?? darkLogoUrl),
+    brandName,
+    isAdaptiveLogo:
+      isDark &&
+      Boolean(experienceSettings.branding.adaptiveLogo) &&
+      Boolean(logoUrl) &&
+      !darkLogoUrl,
   };
 };

@@ -166,15 +166,9 @@ const ExperienceTopBar = ({ resolvedAppearance, className }: Props) => {
   }
 
   const {
-    branding,
     color: { isDarkModeEnabled },
   } = experienceSettings;
-  const { logoUrl, brandName } = topBarBrand;
-  const shouldInvertLogo =
-    Boolean(branding.adaptiveLogo) &&
-    theme === Theme.Dark &&
-    Boolean(branding.logoUrl) &&
-    !branding.darkLogoUrl;
+  const { logoUrl, brandName, isAdaptiveLogo } = topBarBrand;
   const safeHomeUrl = getSafeHttpUrl(resolvedAppearance.topBar.homeUrl);
   const homeLabel = resolvedAppearance.topBar.homeLabel?.trim();
   const showThemeToggle = isDarkModeEnabled && resolvedAppearance.topBar.showThemeToggle;
@@ -191,7 +185,7 @@ const ExperienceTopBar = ({ resolvedAppearance, className }: Props) => {
           <TopBarBrand
             logoUrl={logoUrl}
             brandName={brandName}
-            isAdaptiveLogo={shouldInvertLogo}
+            isAdaptiveLogo={isAdaptiveLogo}
             homeUrl={safeHomeUrl}
           />
         </div>

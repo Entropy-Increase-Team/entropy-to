@@ -12,6 +12,7 @@ import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useOutletContext } from 'react-router-dom';
 
+import CardTextFields from '@/components/CardTextFields';
 import CustomCssEditorField from '@/components/CustomCssEditorField';
 import DetailsForm from '@/components/DetailsForm';
 import FormCard from '@/components/FormCard';
@@ -248,6 +249,7 @@ function Branding() {
                   )}
                 />
               </FormField>
+              <CardTextFields isReadOnly={isReadOnly} />
               <CustomCssEditorField />
             </>
           )}

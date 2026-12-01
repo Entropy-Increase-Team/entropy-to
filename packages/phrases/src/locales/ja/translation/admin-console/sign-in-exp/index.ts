@@ -99,6 +99,21 @@ const sign_in_exp = {
     top_bar_home_url: 'ホームリンク URL',
     top_bar_home_label: 'ホームリンクラベル',
     top_bar_home_label_placeholder: 'ホームに戻る',
+    top_bar_logo: 'トップバーのロゴ',
+    top_bar_logo_tip:
+      'すべてのページのトップバーに表示されます。空欄の場合はブランドロゴを使用します。アプリや組織のブランディングはトップバーを変更しません。',
+    top_bar_brand_name: 'トップバーのブランド名',
+    top_bar_brand_name_placeholder: 'デフォルトはブランド名',
+    card_text: 'サインインカードのテキスト',
+    card_text_tip:
+      '言語ごとにサインインカードのタイトルとサブタイトルを設定します。未設定の言語ではデフォルトの文言を使用します。',
+    card_text_language: '言語',
+    card_sign_in_title: 'サインインページのタイトル',
+    card_register_title: 'アカウント作成ページのタイトル',
+    card_subtitle: 'サブタイトル',
+    card_title_placeholder: 'デフォルトのタイトル',
+    card_subtitle_placeholder: 'デフォルトはタグライン',
+    card_text_configured: '設定済み：{{languages}}',
     background: '背景スタイル',
     bg_solid: '単色',
     bg_tech_grid: 'テックグリッド',
@@ -146,6 +161,12 @@ const sign_in_exp = {
     inherit_tenant: 'テナントデフォルトを継承',
   },
   branding_uploads: {
+    top_bar_logo: {
+      title: 'トップバーのロゴ',
+      url: 'トップバーのロゴ URL',
+      url_placeholder: 'https://your.cdn.domain/logo.png',
+      error: 'トップバーのロゴ: {{error}}',
+    },
     app_logo: {
       title: 'アプリロゴ',
       url: 'アプリロゴ URL',

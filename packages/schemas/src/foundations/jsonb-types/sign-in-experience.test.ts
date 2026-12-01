@@ -258,3 +258,41 @@ describe('brandingGuard, colorGuard, and signInExperienceAppearanceGuard', () =>
     ).toBe(false);
   });
 });
+
+describe('signInExperienceAppearanceGuard top bar brand and card text', () => {
+  it('accepts a top bar brand and per-language card text', () => {
+    expect(
+      signInExperienceAppearanceGuard.safeParse({
+        topBar: {
+          logoUrl: 'https://cdn.example.com/platform.svg',
+          darkLogoUrl: 'https://cdn.example.com/platform-dark.svg',
+          brandName: 'Entropy',
+        },
+        card: {
+          signInTitle: { en: 'Sign in to Entropy', 'zh-CN': '登录熵增' },
+          registerTitle: { 'zh-CN': '创建熵增账号' },
+          subtitle: { en: 'One account for every Entropy service' },
+        },
+      }).success
+    ).toBe(true);
+  });
+
+  it('rejects script URLs in the top bar logo', () => {
+    expect(
+      signInExperienceAppearanceGuard.safeParse({
+        topBar: { logoUrl: ['javascript', 'alert(1)'].join(':') },
+      }).success
+    ).toBe(false);
+  });
+
+  it('rejects unknown language tags and overlong card text', () => {
+    expect(
+      signInExperienceAppearanceGuard.safeParse({ card: { signInTitle: { 'not a tag': 'Hi' } } })
+        .success
+    ).toBe(false);
+    expect(
+      signInExperienceAppearanceGuard.safeParse({ card: { signInTitle: { en: 'x'.repeat(81) } } })
+        .success
+    ).toBe(false);
+  });
+});

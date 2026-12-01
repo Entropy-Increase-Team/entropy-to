@@ -97,6 +97,21 @@ const sign_in_exp = {
     top_bar_home_url: 'URL ลิงก์หน้าแรก',
     top_bar_home_label: 'ข้อความลิงก์หน้าแรก',
     top_bar_home_label_placeholder: 'กลับหน้าแรก',
+    top_bar_logo: 'โลโก้แถบด้านบน',
+    top_bar_logo_tip:
+      'แสดงในแถบด้านบนของทุกหน้า เว้นว่างไว้เพื่อใช้โลโก้แบรนด์ การสร้างแบรนด์ของแอปและองค์กรจะไม่เปลี่ยนแถบด้านบน',
+    top_bar_brand_name: 'ชื่อแบรนด์ในแถบด้านบน',
+    top_bar_brand_name_placeholder: 'ค่าเริ่มต้นคือชื่อแบรนด์',
+    card_text: 'ข้อความบนการ์ดเข้าสู่ระบบ',
+    card_text_tip:
+      'กำหนดชื่อเรื่องและคำบรรยายของการ์ดเข้าสู่ระบบสำหรับแต่ละภาษา ภาษาที่ไม่มีข้อความจะใช้ข้อความเริ่มต้น',
+    card_text_language: 'ภาษา',
+    card_sign_in_title: 'ชื่อเรื่องหน้าเข้าสู่ระบบ',
+    card_register_title: 'ชื่อเรื่องหน้าสร้างบัญชี',
+    card_subtitle: 'คำบรรยาย',
+    card_title_placeholder: 'ชื่อเรื่องเริ่มต้น',
+    card_subtitle_placeholder: 'ค่าเริ่มต้นคือสโลแกน',
+    card_text_configured: 'กำหนดค่าแล้ว: {{languages}}',
     background: 'รูปแบบพื้นหลัง',
     bg_solid: 'สีพื้น',
     bg_tech_grid: 'ตารางเทคนิค',
@@ -144,6 +159,12 @@ const sign_in_exp = {
     inherit_tenant: 'สืบทอดค่าเริ่มต้นของผู้เช่า',
   },
   branding_uploads: {
+    top_bar_logo: {
+      title: 'โลโก้แถบด้านบน',
+      url: 'URL โลโก้แถบด้านบน',
+      url_placeholder: 'https://your.cdn.domain/logo.png',
+      error: 'โลโก้แถบด้านบน: {{error}}',
+    },
     app_logo: {
       title: 'โลโก้แอป',
       url: 'URL โลโก้แอป',

@@ -1,4 +1,5 @@
 import { hexColorRegEx } from '@logto/core-kit';
+import { languageTagGuard } from '@logto/language-kit';
 import { z } from 'zod';
 
 import { Theme } from '../../types/theme.js';
@@ -157,6 +158,12 @@ export type AppearanceDensity = z.infer<typeof appearanceDensityGuard>;
 export const appearanceFontPresetGuard = z.enum(['noto-sans-sc', 'system', 'inter', 'custom']);
 export type AppearanceFontPreset = z.infer<typeof appearanceFontPresetGuard>;
 
+/** A text per language tag, such as `{ "en": "Welcome", "zh-CN": "欢迎" }`. */
+const localizedTextGuard = (maxLength: number) =>
+  z.record(languageTagGuard, z.string().max(maxLength));
+
+export type LocalizedText = z.infer<ReturnType<typeof localizedTextGuard>>;
+
 export const signInExperienceAppearanceGuard = z
   .object({
     preset: appearancePresetGuard,
@@ -169,6 +176,25 @@ export const signInExperienceAppearanceGuard = z
         showThemeToggle: z.boolean(),
         homeUrl: httpUrlGuard,
         homeLabel: z.string().max(40),
+        /**
+         * The top bar shows the tenant (platform) identity, independently of the sign-in card. Each
+         * field falls back to the tenant branding when unset, and application or organization
+         * branding never changes the top bar.
+         */
+        logoUrl: nonExecutableUrlGuard,
+        darkLogoUrl: nonExecutableUrlGuard,
+        brandName: z.string().max(64),
+      })
+      .partial(),
+    /**
+     * Text of the sign-in card, per language. A language without a value uses the default text.
+     * Application and organization branding can override it.
+     */
+    card: z
+      .object({
+        signInTitle: localizedTextGuard(80),
+        registerTitle: localizedTextGuard(80),
+        subtitle: localizedTextGuard(160),
       })
       .partial(),
     background: z

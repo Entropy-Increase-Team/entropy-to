@@ -21,7 +21,7 @@
                       "description": "The primary branding color, optional link accent color, and foreground overrides for the sign-in page (both light/dark mode)."
                     },
                     "appearance": {
-                      "description": "Structured design system configuration (preset, layout, top bar, background, hero panel, card/control radii, shadows, typography, and motion)."
+                      "description": "Structured design system configuration (preset, layout, top bar and its own logo and brand name, per-language card title and subtitle, background, hero panel, card/control radii, shadows, typography, and motion)."
                     },
                     "languageInfo": {
                       "description": "The language detection policy for the sign-in page."
@@ -158,7 +158,7 @@
                     "description": "Specify the primary branding color, optional link accent color, and foreground overrides for the sign-in page (both light/dark mode)."
                   },
                   "appearance": {
-                    "description": "Configure the structured sign-in page design system (preset, layout, top bar, background, hero panel, surface radii/shadows, typography, and motion)."
+                    "description": "Configure the structured sign-in page design system (preset, layout, top bar and its own logo and brand name, per-language card title and subtitle, background, hero panel, surface radii/shadows, typography, and motion). The top bar always shows the tenant brand; application and organization branding only change the sign-in card."
                   },
                   "languageInfo": {
                     "description": "Control the language detection policy for the sign-in page."

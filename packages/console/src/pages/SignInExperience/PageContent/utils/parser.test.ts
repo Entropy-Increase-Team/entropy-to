@@ -367,6 +367,10 @@ describe('sign-in experience parser', () => {
     expect(Object.keys(formData.appearance.motion ?? {})).toEqual(
       expect.arrayContaining(['reduced', 'errorShake'])
     );
+    expect(formData.appearance.topBar).toMatchObject({ logoUrl: '', darkLogoUrl: '' });
+    expect(Object.keys(formData.appearance.card ?? {})).toEqual(
+      expect.arrayContaining(['signInTitle', 'registerTitle', 'subtitle'])
+    );
     expect(formData.branding).toMatchObject({ brandName: '', tagline: '', adaptiveLogo: false });
 
     const payload = sieFormDataParser.toSignInExperience(formData);
@@ -383,11 +387,32 @@ describe('sign-in experience parser', () => {
     });
 
     expect(formData.appearance.preset).toBe('entropy');
-    expect(formData.appearance.topBar).toEqual({ enabled: true });
+    expect(formData.appearance.topBar).toEqual({ enabled: true, logoUrl: '', darkLogoUrl: '' });
     expect(formData.appearance.motion).toEqual({});
     expect(sieFormDataParser.toSignInExperience(formData).appearance).toStrictEqual({
       preset: 'entropy',
       topBar: { enabled: true },
+    });
+  });
+
+  it('trims card text and drops empty languages and an untouched top bar brand on submit', () => {
+    const formData = sieFormDataParser.fromSignInExperience(mockSignInExperience);
+
+    const payload = sieFormDataParser.toSignInExperience({
+      ...formData,
+      appearance: {
+        ...formData.appearance,
+        topBar: { ...formData.appearance.topBar, brandName: ' Entropy ', logoUrl: '' },
+        card: {
+          ...formData.appearance.card,
+          signInTitle: { 'zh-CN': ' 登录熵增 ', en: '  ' },
+        },
+      },
+    });
+
+    expect(payload.appearance).toStrictEqual({
+      topBar: { brandName: 'Entropy' },
+      card: { signInTitle: { 'zh-CN': '登录熵增' } },
     });
   });
 

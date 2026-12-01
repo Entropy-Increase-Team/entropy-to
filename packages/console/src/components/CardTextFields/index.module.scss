@@ -1,0 +1,41 @@
+@use '@/scss/underscore' as _;
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: _.unit(3);
+}
+
+.languageRow {
+  display: flex;
+  align-items: center;
+  gap: _.unit(3);
+  flex-wrap: wrap;
+}
+
+.languageSelect {
+  width: 240px;
+}
+
+.configured {
+  font: var(--font-body-2);
+  color: var(--color-text-secondary);
+}
+
+.twoColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: _.unit(3);
+
+  @media screen and (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/*
+ * FormField puts a top margin on every field after the first one. Grid cells sit side by side, so
+ * drop it there to keep the columns aligned (the doubled class outranks `.field:not(:first-child)`).
+ */
+.twoColumns.twoColumns > :not(:first-child) {
+  margin-top: 0;
+}
