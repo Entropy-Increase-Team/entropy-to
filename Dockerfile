@@ -43,11 +43,13 @@ RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
   rm -rf node_modules packages/*/node_modules packages/*/*/node_modules \
   && pnpm i --prod --frozen-lockfile
 
-# Verify dev dependencies were pruned and core can still load the connector kit.
+# Verify dev dependencies were pruned and core can still load its runtime packages. Loading
+# `@logto/schemas` catches a runtime import of a package it only lists as a dev dependency, which
+# would otherwise only fail when the container starts (`db seed` and core both load it).
 RUN test ! -e node_modules/husky \
   && test ! -e packages/toolkit/connector-kit/node_modules/.bin/vitest \
   && cd packages/core \
-  && node --input-type=module -e "await import('@logto/connector-kit')"
+  && node --input-type=module -e "await import('@logto/connector-kit'); await import('@logto/schemas')"
 
 ### Clean up ###
 RUN rm -rf .scripts pnpm-*.yaml packages/cloud packages/integration-tests packages/create

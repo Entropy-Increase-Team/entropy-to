@@ -1,5 +1,4 @@
 import { generateBrandColorStates } from '@logto/core-kit';
-import { conditional } from '@silverhand/essentials';
 
 import {
   type AppearancePreset,
@@ -291,7 +290,21 @@ export type TopBarBranding = {
   brandName?: string;
 };
 
-const nonEmpty = (value?: string): string | undefined => conditional(value?.trim());
+/**
+ * The trimmed value, or `undefined` when it is empty.
+ *
+ * Avoid runtime imports from `@silverhand/essentials` in this package: it is only a dev dependency,
+ * so the production image (which prunes dev dependencies) cannot resolve it.
+ */
+const nonEmpty = (value?: string): string | undefined => {
+  const trimmed = value?.trim();
+
+  if (!trimmed) {
+    return;
+  }
+
+  return trimmed;
+};
 
 /**
  * The brand of the top bar: its own logo and name, falling back to the given (tenant) branding.
