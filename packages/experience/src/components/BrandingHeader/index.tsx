@@ -22,6 +22,8 @@ export type Props = {
   readonly alignment?: AppearanceHeaderAlignment;
   readonly headline?: TFuncKey;
   readonly headlineInterpolation?: Record<string, unknown>;
+  /** Text configured by the tenant for the current language; replaces the `headline` phrase. */
+  readonly headlineText?: string;
 };
 
 const BrandingHeader = ({
@@ -33,6 +35,7 @@ const BrandingHeader = ({
   alignment = 'center',
   headline,
   headlineInterpolation,
+  headlineText,
   className,
 }: Props) => {
   const { theme } = useContext(PageContext);
@@ -83,10 +86,14 @@ const BrandingHeader = ({
 
       {shouldShowBrandWordmark && <div className={styles.brandWordmark}>{normalizedBrandName}</div>}
 
-      {headline && (
-        <div className={styles.headline}>
-          <DynamicT forKey={headline} interpolation={headlineInterpolation} />
-        </div>
+      {headlineText ? (
+        <div className={styles.headline}>{headlineText}</div>
+      ) : (
+        headline && (
+          <div className={styles.headline}>
+            <DynamicT forKey={headline} interpolation={headlineInterpolation} />
+          </div>
+        )
       )}
 
       {normalizedTagline && <div className={styles.tagline}>{normalizedTagline}</div>}

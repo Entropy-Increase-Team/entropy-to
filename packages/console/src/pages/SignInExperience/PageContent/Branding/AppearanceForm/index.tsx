@@ -1,15 +1,19 @@
 import {
   appearancePresetDefaults,
   resolveSignInExperienceAppearance,
+  Theme,
   type AppearanceCardWidth,
   type AppearanceHeaderAlignment,
   type AppearanceLayout,
   type AppearancePreset,
 } from '@logto/schemas';
+import { conditional } from '@silverhand/essentials';
 import { useCallback, useMemo } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import CardTextFields from '@/components/CardTextFields';
+import ImageInputs from '@/components/ImageInputs';
 import Card from '@/ds-components/Card';
 import FormField from '@/ds-components/FormField';
 import RadioGroup, { Radio } from '@/ds-components/RadioGroup';
@@ -36,6 +40,7 @@ function AppearanceForm() {
     watch,
     setValue,
     control,
+    register,
     formState: { errors },
   } = useFormContext<SignInExperienceForm>();
 
@@ -256,10 +261,55 @@ function AppearanceForm() {
                   />
                 </FormField>
               </div>
+              <ImageInputs
+                uploadTitle="sign_in_exp.appearance.top_bar_logo"
+                tip={t('sign_in_exp.appearance.top_bar_logo_tip')}
+                control={control}
+                register={register}
+                fields={[
+                  {
+                    name: 'appearance.topBar.logoUrl',
+                    type: 'top_bar_logo',
+                    theme: Theme.Light,
+                    error: errors.appearance?.topBar?.logoUrl,
+                  },
+                  ...(isDarkModeEnabled
+                    ? [
+                        {
+                          name: 'appearance.topBar.darkLogoUrl',
+                          type: 'top_bar_logo',
+                          theme: Theme.Dark,
+                          error: errors.appearance?.topBar?.darkLogoUrl,
+                        } as const,
+                      ]
+                    : []),
+                ]}
+              />
+              <FormField title="sign_in_exp.appearance.top_bar_brand_name">
+                <Controller
+                  name="appearance.topBar.brandName"
+                  control={control}
+                  rules={{ maxLength: 64 }}
+                  render={({ field: { value, onChange } }) => (
+                    <TextInput
+                      maxLength={64}
+                      placeholder={
+                        conditional(branding.brandName?.trim()) ??
+                        t('sign_in_exp.appearance.top_bar_brand_name_placeholder')
+                      }
+                      value={value ?? ''}
+                      error={Boolean(errors.appearance?.topBar?.brandName)}
+                      onChange={onChange}
+                    />
+                  )}
+                />
+              </FormField>
             </>
           )}
         </div>
       </FormField>
+
+      <CardTextFields isReadOnly={isReadOnly} />
 
       <BackgroundAndHeroSection resolved={resolved} isDarkModeEnabled={isDarkModeEnabled} />
       <SurfaceAndTypographySection resolved={resolved} isDarkModeEnabled={isDarkModeEnabled} />

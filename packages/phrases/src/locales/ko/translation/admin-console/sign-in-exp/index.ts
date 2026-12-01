@@ -95,6 +95,21 @@ const sign_in_exp = {
     top_bar_home_url: '홈 링크 URL',
     top_bar_home_label: '홈 링크 레이블',
     top_bar_home_label_placeholder: '홈으로 돌아가기',
+    top_bar_logo: '상단 바 로고',
+    top_bar_logo_tip:
+      '모든 페이지의 상단 바에 표시됩니다. 비워 두면 브랜드 로고를 사용합니다. 앱 및 조직 브랜딩은 상단 바를 변경하지 않습니다.',
+    top_bar_brand_name: '상단 바 브랜드 이름',
+    top_bar_brand_name_placeholder: '기본값은 브랜드 이름',
+    card_text: '로그인 카드 텍스트',
+    card_text_tip:
+      '언어별로 로그인 카드의 제목과 부제목을 설정합니다. 입력하지 않은 언어는 기본 문구를 사용합니다.',
+    card_text_language: '언어',
+    card_sign_in_title: '로그인 페이지 제목',
+    card_register_title: '계정 만들기 페이지 제목',
+    card_subtitle: '부제목',
+    card_title_placeholder: '기본 제목',
+    card_subtitle_placeholder: '기본값은 태그라인',
+    card_text_configured: '설정됨: {{languages}}',
     background: '배경 스타일',
     bg_solid: '단색',
     bg_tech_grid: '테크 그리드',
@@ -142,6 +157,12 @@ const sign_in_exp = {
     inherit_tenant: '테넌트 기본값 상속',
   },
   branding_uploads: {
+    top_bar_logo: {
+      title: '상단 바 로고',
+      url: '상단 바 로고 URL',
+      url_placeholder: 'https://your.cdn.domain/logo.png',
+      error: '상단 바 로고: {{error}}',
+    },
     app_logo: {
       title: '앱 로고',
       url: '앱 로고 URL',

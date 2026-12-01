@@ -98,6 +98,21 @@ const sign_in_exp = {
     top_bar_home_url: 'Startseiten-URL',
     top_bar_home_label: 'Startseiten-Beschriftung',
     top_bar_home_label_placeholder: 'Zur Startseite',
+    top_bar_logo: 'Logo der oberen Leiste',
+    top_bar_logo_tip:
+      'Wird auf jeder Seite in der oberen Leiste angezeigt. Leer lassen, um das Markenlogo zu verwenden. App- und Organisations-Branding ändern die obere Leiste nie.',
+    top_bar_brand_name: 'Markenname der oberen Leiste',
+    top_bar_brand_name_placeholder: 'Standardmäßig der Markenname',
+    card_text: 'Text der Anmeldekarte',
+    card_text_tip:
+      'Lege Titel und Untertitel der Anmeldekarte pro Sprache fest. Sprachen ohne Text verwenden den Standardtext.',
+    card_text_language: 'Sprache',
+    card_sign_in_title: 'Titel der Anmeldeseite',
+    card_register_title: 'Titel der Registrierungsseite',
+    card_subtitle: 'Untertitel',
+    card_title_placeholder: 'Standardtitel',
+    card_subtitle_placeholder: 'Standardmäßig der Slogan',
+    card_text_configured: 'Konfiguriert: {{languages}}',
     background: 'Hintergrundstil',
     bg_solid: 'Einfarbig',
     bg_tech_grid: 'Tech-Raster',
@@ -145,6 +160,12 @@ const sign_in_exp = {
     inherit_tenant: 'Mandantenstandard erben',
   },
   branding_uploads: {
+    top_bar_logo: {
+      title: 'Logo der oberen Leiste',
+      url: 'URL des Logos der oberen Leiste',
+      url_placeholder: 'https://your.cdn.domain/logo.png',
+      error: 'Logo der oberen Leiste: {{error}}',
+    },
     app_logo: {
       title: 'App-Logo',
       url: 'App-Logo URL',

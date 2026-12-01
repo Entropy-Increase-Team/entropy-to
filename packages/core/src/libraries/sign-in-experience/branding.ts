@@ -1,11 +1,14 @@
 import {
   ConnectorType,
   ForgotPasswordMethod,
+  resolveTopBarBranding,
   type Branding,
   type ForgotPasswordMethods,
   type FullSignInExperience,
+  type SignInExperience,
+  type SignInExperienceAppearance,
 } from '@logto/schemas';
-import { type Nullable } from '@silverhand/essentials';
+import { conditional, type Nullable } from '@silverhand/essentials';
 
 import { EnvSet } from '#src/env-set/index.js';
 import type { LogtoConnector } from '#src/utils/connectors/types.js';
@@ -59,4 +62,24 @@ export const resolveBrandDisplayName = (
   }
 
   return fallback;
+};
+
+/**
+ * The top bar shows the tenant (platform) identity: its settings and brand come from the tenant
+ * sign-in experience only, so application and organization branding change the sign-in card alone.
+ */
+export const keepTenantTopBar = (
+  tenantSignInExperience: Pick<SignInExperience, 'appearance' | 'branding'>,
+  mergedAppearance: SignInExperienceAppearance
+): Pick<FullSignInExperience, 'appearance' | 'topBarBranding'> => {
+  const { topBar: tenantTopBar } = tenantSignInExperience.appearance;
+  const { topBar: _mergedTopBar, ...appearance } = mergedAppearance;
+
+  return {
+    appearance: { ...appearance, ...conditional(tenantTopBar && { topBar: tenantTopBar }) },
+    topBarBranding: resolveTopBarBranding(
+      tenantSignInExperience.appearance,
+      mergeInstanceBrandingFallbacks(tenantSignInExperience.branding)
+    ),
+  };
 };

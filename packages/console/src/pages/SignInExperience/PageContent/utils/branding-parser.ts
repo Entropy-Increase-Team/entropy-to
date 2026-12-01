@@ -98,9 +98,24 @@ const fillShapeKeys = (shape: Record<string, unknown>, value: unknown): Record<s
  */
 export const normalizeAppearanceForForm = (
   appearance?: SignInExperienceAppearance
-): SignInExperienceAppearance =>
+): SignInExperienceAppearance => {
   // eslint-disable-next-line no-restricted-syntax -- only adds `undefined` keys and empty sections that the guard allows
-  fillShapeKeys(signInExperienceAppearanceGuard.shape, appearance) as SignInExperienceAppearance;
+  const filled = fillShapeKeys(
+    signInExperienceAppearanceGuard.shape,
+    appearance
+  ) as SignInExperienceAppearance;
+
+  return {
+    ...filled,
+    // The top bar logos render as uncontrolled URL inputs when no file storage is set up; those read
+    // `''` from the DOM, so the defaults need `''` too (like `emptyBranding`) to keep the form clean.
+    topBar: {
+      ...filled.topBar,
+      logoUrl: filled.topBar?.logoUrl ?? '',
+      darkLogoUrl: filled.topBar?.darkLogoUrl ?? '',
+    },
+  };
+};
 
 export const sanitizeAppearanceForSubmit = (
   appearance?: SignInExperienceAppearance

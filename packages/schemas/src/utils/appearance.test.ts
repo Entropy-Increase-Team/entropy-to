@@ -7,7 +7,9 @@ import {
   buildAppearanceCssVariables,
   buildAppearanceStyleSheet,
   getAppearanceFontStylesheetUrl,
+  pickLocalizedText,
   resolveSignInExperienceAppearance,
+  resolveTopBarBranding,
 } from './appearance.js';
 
 describe('appearance utilities', () => {
@@ -83,5 +85,62 @@ describe('appearance utilities', () => {
         customFontStylesheetUrl: 'https://cdn.example.com/font.css',
       })
     ).toBe('https://cdn.example.com/font.css');
+  });
+});
+
+describe('resolveTopBarBranding', () => {
+  const branding = {
+    logoUrl: 'https://cdn.example.com/tenant.svg',
+    darkLogoUrl: 'https://cdn.example.com/tenant-dark.svg',
+    brandName: 'Entropy Account',
+  };
+
+  it('falls back to the branding when the top bar has no brand of its own', () => {
+    expect(resolveTopBarBranding({}, branding)).toEqual(branding);
+    expect(resolveTopBarBranding()).toEqual({
+      logoUrl: undefined,
+      darkLogoUrl: undefined,
+      brandName: undefined,
+    });
+  });
+
+  it('uses its own logo pair as a whole instead of mixing it with the branding pair', () => {
+    expect(
+      resolveTopBarBranding(
+        { topBar: { logoUrl: 'https://cdn.example.com/platform.svg' } },
+        branding
+      )
+    ).toEqual({
+      logoUrl: 'https://cdn.example.com/platform.svg',
+      darkLogoUrl: undefined,
+      brandName: 'Entropy Account',
+    });
+  });
+
+  it('prefers its own brand name and ignores blank values', () => {
+    expect(
+      resolveTopBarBranding({ topBar: { brandName: 'Entropy', logoUrl: '  ' } }, branding)
+    ).toEqual({ ...branding, brandName: 'Entropy' });
+  });
+});
+
+describe('pickLocalizedText', () => {
+  const texts = { en: 'Welcome back', 'zh-CN': '欢迎回来', 'pt-BR': 'Bem-vindo' };
+
+  it('matches the exact language tag, ignoring case', () => {
+    expect(pickLocalizedText(texts, 'zh-CN')).toBe('欢迎回来');
+    expect(pickLocalizedText(texts, 'ZH-cn')).toBe('欢迎回来');
+  });
+
+  it('falls back between a language and its regional variants', () => {
+    expect(pickLocalizedText(texts, 'en-US')).toBe('Welcome back');
+    expect(pickLocalizedText(texts, 'pt')).toBe('Bem-vindo');
+  });
+
+  it('never mixes two regions of the same language, and skips blank texts', () => {
+    expect(pickLocalizedText(texts, 'zh-TW')).toBeUndefined();
+    expect(pickLocalizedText(texts, 'pt-PT')).toBeUndefined();
+    expect(pickLocalizedText({ en: '  ' }, 'en')).toBeUndefined();
+    expect(pickLocalizedText(undefined, 'en')).toBeUndefined();
   });
 });

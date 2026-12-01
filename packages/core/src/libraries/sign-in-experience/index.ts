@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- the sign-in experience library assembles every public field in one place; the top bar rule itself lives in `branding.ts` */
 import { GoogleConnector } from '@logto/connector-kit';
 import { builtInLanguages } from '@logto/phrases-experience';
 import type {
@@ -30,6 +31,7 @@ import {
   getForgotPasswordAvailability,
   mergeInstanceBrandingFallbacks,
   resolveInstanceSupportEmail,
+  keepTenantTopBar,
 } from './branding.js';
 
 export * from './sign-up.js';
@@ -356,6 +358,7 @@ export const createSignInExperienceLibrary = (
 
     return {
       ...publicSignInExperience,
+      ...keepTenantTopBar(signInExperience, publicSignInExperience.appearance),
       branding: mergeInstanceBrandingFallbacks(publicSignInExperience.branding),
       supportEmail: resolveInstanceSupportEmail(publicSignInExperience.supportEmail),
       hideLogtoBranding,
@@ -408,3 +411,4 @@ export const createSignInExperienceLibrary = (
     findCaseConflicts,
   };
 };
+/* eslint-enable max-lines */

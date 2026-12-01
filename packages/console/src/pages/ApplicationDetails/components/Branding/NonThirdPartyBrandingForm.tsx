@@ -4,6 +4,7 @@ import { useMemo, useCallback } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import CardTextFields from '@/components/CardTextFields';
 import CustomCssEditorField from '@/components/CustomCssEditorField';
 import LogoAndFavicon from '@/components/ImageInputs/LogoAndFavicon';
 import Button from '@/ds-components/Button';
@@ -175,6 +176,7 @@ function NonThirdPartyBrandingForm() {
             )}
           />
         </FormField>
+        <CardTextFields isReadOnly={isReadOnly} />
         <CustomCssEditorField />
       </div>
     </>

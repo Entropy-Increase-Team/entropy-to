@@ -99,6 +99,21 @@ const sign_in_exp = {
     top_bar_home_url: 'URL link home',
     top_bar_home_label: 'Etichetta link home',
     top_bar_home_label_placeholder: 'Torna alla home',
+    top_bar_logo: 'Logo della barra superiore',
+    top_bar_logo_tip:
+      'Mostrato nella barra superiore di ogni pagina. Lascia vuoto per usare il logo del brand. Il branding di app e organizzazioni non modifica mai la barra superiore.',
+    top_bar_brand_name: 'Nome del brand nella barra superiore',
+    top_bar_brand_name_placeholder: 'Predefinito: nome del brand',
+    card_text: 'Testo della scheda di accesso',
+    card_text_tip:
+      'Imposta titolo e sottotitolo della scheda di accesso per ogni lingua. Le lingue senza testo usano il testo predefinito.',
+    card_text_language: 'Lingua',
+    card_sign_in_title: 'Titolo della pagina di accesso',
+    card_register_title: 'Titolo della pagina di creazione account',
+    card_subtitle: 'Sottotitolo',
+    card_title_placeholder: 'Titolo predefinito',
+    card_subtitle_placeholder: 'Predefinito: slogan',
+    card_text_configured: 'Configurato: {{languages}}',
     background: 'Stile sfondo',
     bg_solid: 'Tinta unita',
     bg_tech_grid: 'Griglia tecnica',
@@ -146,6 +161,12 @@ const sign_in_exp = {
     inherit_tenant: 'Eredita predefinito tenant',
   },
   branding_uploads: {
+    top_bar_logo: {
+      title: 'Logo della barra superiore',
+      url: 'URL del logo della barra superiore',
+      url_placeholder: 'https://your.cdn.domain/logo.png',
+      error: 'Logo della barra superiore: {{error}}',
+    },
     app_logo: {
       title: "Logo dell'app",
       url: "URL del logo dell'app",

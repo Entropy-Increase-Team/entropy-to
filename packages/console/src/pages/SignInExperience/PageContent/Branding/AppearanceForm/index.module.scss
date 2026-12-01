@@ -137,3 +137,12 @@
     grid-template-columns: 1fr;
   }
 }
+
+/*
+ * FormField puts a top margin on every field after the first one. Grid cells sit side by side, so
+ * drop it there to keep the columns aligned (the doubled class outranks `.field:not(:first-child)`).
+ */
+.twoColumns.twoColumns > :not(:first-child),
+.threeColumns.threeColumns > :not(:first-child) {
+  margin-top: 0;
+}

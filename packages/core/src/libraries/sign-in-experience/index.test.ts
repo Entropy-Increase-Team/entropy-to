@@ -63,6 +63,11 @@ const customProfileFields = {
 };
 const { findAllCustomProfileFields } = customProfileFields;
 
+const applicationSignInExperiences = {
+  safeFindSignInExperienceByApplicationId: jest.fn(),
+};
+const { safeFindSignInExperienceByApplicationId } = applicationSignInExperiences;
+
 const { MockQueries } = await import('#src/test-utils/tenant.js');
 
 const queries = new MockQueries({
@@ -70,6 +75,7 @@ const queries = new MockQueries({
   signInExperiences,
   captchaProviders,
   customProfileFields,
+  applicationSignInExperiences,
 });
 const connectorLibrary = createConnectorLibrary(queries, {
   getClient: jest.fn(),
@@ -231,12 +237,56 @@ describe('getFullSignInExperience()', () => {
       captchaConfig: undefined,
       customProfileFields: mockCustomProfileFields,
       customProfileFieldCatalog: mockCustomProfileFields,
+      topBarBranding: {
+        logoUrl: mockSignInExperience.branding.logoUrl,
+        darkLogoUrl: undefined,
+        brandName: undefined,
+      },
       forgotPassword: {
         email: false,
         phone: false,
       },
     });
     expect(fullSignInExperience).not.toHaveProperty('emailBlocklistPolicy');
+  });
+
+  it('keeps the top bar on the tenant brand when an application overrides the branding', async () => {
+    findDefaultSignInExperience.mockResolvedValueOnce({
+      ...mockSignInExperience,
+      branding: { logoUrl: 'https://cdn.example.com/tenant.svg', brandName: 'Entropy Account' },
+      appearance: { topBar: { enabled: true, brandName: 'Entropy' } },
+    });
+    getLogtoConnectors.mockResolvedValueOnce([]);
+    mockSsoConnectorLibrary.getAvailableSsoConnectors.mockResolvedValueOnce([]);
+    findAllCustomProfileFields.mockResolvedValueOnce([]);
+    safeFindSignInExperienceByApplicationId.mockResolvedValueOnce({
+      isThirdParty: false,
+      branding: { logoUrl: 'https://cdn.example.com/app.svg', brandName: 'Open Platform' },
+      color: {},
+      appearance: {
+        topBar: { enabled: false, brandName: 'App top bar' },
+        card: { signInTitle: { en: 'Sign in to the open platform' } },
+      },
+      customCss: null,
+    });
+
+    const fullSignInExperience = await getFullSignInExperience({ locale: 'en', appId: 'app' });
+
+    // The card follows the application...
+    expect(fullSignInExperience.branding).toMatchObject({
+      logoUrl: 'https://cdn.example.com/app.svg',
+      brandName: 'Open Platform',
+    });
+    expect(fullSignInExperience.appearance.card).toEqual({
+      signInTitle: { en: 'Sign in to the open platform' },
+    });
+    // ...while the top bar keeps the tenant settings and brand.
+    expect(fullSignInExperience.appearance.topBar).toEqual({ enabled: true, brandName: 'Entropy' });
+    expect(fullSignInExperience.topBarBranding).toEqual({
+      logoUrl: 'https://cdn.example.com/tenant.svg',
+      darkLogoUrl: undefined,
+      brandName: 'Entropy',
+    });
   });
 
   it('should return full sign-in experience with google one tap', async () => {
@@ -278,6 +328,11 @@ describe('getFullSignInExperience()', () => {
       captchaConfig: undefined,
       customProfileFields: mockCustomProfileFields,
       customProfileFieldCatalog: mockCustomProfileFields,
+      topBarBranding: {
+        logoUrl: mockSignInExperience.branding.logoUrl,
+        darkLogoUrl: undefined,
+        brandName: undefined,
+      },
       forgotPassword: {
         email: false,
         phone: false,

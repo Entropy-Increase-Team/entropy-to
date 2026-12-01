@@ -98,6 +98,21 @@ const sign_in_exp = {
     top_bar_home_url: 'URL strony głównej',
     top_bar_home_label: 'Etykieta linku głównego',
     top_bar_home_label_placeholder: 'Powrót na stronę główną',
+    top_bar_logo: 'Logo górnego paska',
+    top_bar_logo_tip:
+      'Wyświetlane na górnym pasku każdej strony. Pozostaw puste, aby użyć logo marki. Branding aplikacji i organizacji nigdy nie zmienia górnego paska.',
+    top_bar_brand_name: 'Nazwa marki na górnym pasku',
+    top_bar_brand_name_placeholder: 'Domyślnie nazwa marki',
+    card_text: 'Tekst karty logowania',
+    card_text_tip:
+      'Ustaw tytuł i podtytuł karty logowania dla każdego języka. Języki bez tekstu używają domyślnego tekstu.',
+    card_text_language: 'Język',
+    card_sign_in_title: 'Tytuł strony logowania',
+    card_register_title: 'Tytuł strony tworzenia konta',
+    card_subtitle: 'Podtytuł',
+    card_title_placeholder: 'Domyślny tytuł',
+    card_subtitle_placeholder: 'Domyślnie slogan',
+    card_text_configured: 'Skonfigurowano: {{languages}}',
     background: 'Styl tła',
     bg_solid: 'Jednolity',
     bg_tech_grid: 'Siatka techniczna',
@@ -145,6 +160,12 @@ const sign_in_exp = {
     inherit_tenant: 'Dziedzicz domyślne najemcy',
   },
   branding_uploads: {
+    top_bar_logo: {
+      title: 'Logo górnego paska',
+      url: 'URL logo górnego paska',
+      url_placeholder: 'https://your.cdn.domain/logo.png',
+      error: 'Logo górnego paska: {{error}}',
+    },
     app_logo: {
       title: 'Logo aplikacji',
       url: 'URL logo aplikacji',

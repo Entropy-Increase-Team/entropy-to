@@ -10,6 +10,7 @@ import {
   type AppearancePreset,
   type AppearanceShadow,
   type FooterBranding,
+  type LocalizedText,
 } from '../foundations/jsonb-types/sign-in-experience.js';
 
 import { entropyDesignTokens } from './entropy-design-tokens.js';
@@ -192,6 +193,14 @@ export type ResolvedAppearance = {
     showThemeToggle: boolean;
     homeUrl?: string;
     homeLabel?: string;
+    logoUrl?: string;
+    darkLogoUrl?: string;
+    brandName?: string;
+  };
+  card: {
+    signInTitle?: LocalizedText;
+    registerTitle?: LocalizedText;
+    subtitle?: LocalizedText;
   };
   background: {
     type: AppearanceBackgroundType;

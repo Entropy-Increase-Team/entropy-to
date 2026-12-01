@@ -98,6 +98,21 @@ const sign_in_exp = {
     top_bar_home_url: 'نشانی صفحه اصلی',
     top_bar_home_label: 'برچسب پیوند خانه',
     top_bar_home_label_placeholder: 'بازگشت به خانه',
+    top_bar_logo: 'لوگوی نوار بالا',
+    top_bar_logo_tip:
+      'در نوار بالای همه صفحه‌ها نمایش داده می‌شود. برای استفاده از لوگوی برند، خالی بگذارید. برندینگ برنامه‌ها و سازمان‌ها هرگز نوار بالا را تغییر نمی‌دهد.',
+    top_bar_brand_name: 'نام برند در نوار بالا',
+    top_bar_brand_name_placeholder: 'به‌طور پیش‌فرض نام برند',
+    card_text: 'متن کارت ورود',
+    card_text_tip:
+      'عنوان و زیرعنوان کارت ورود را برای هر زبان تنظیم کنید. زبان‌های بدون متن از متن پیش‌فرض استفاده می‌کنند.',
+    card_text_language: 'زبان',
+    card_sign_in_title: 'عنوان صفحه ورود',
+    card_register_title: 'عنوان صفحه ساخت حساب',
+    card_subtitle: 'زیرعنوان',
+    card_title_placeholder: 'عنوان پیش‌فرض',
+    card_subtitle_placeholder: 'به‌طور پیش‌فرض شعار برند',
+    card_text_configured: 'تنظیم‌شده: {{languages}}',
     background: 'سبک پس‌زمینه',
     bg_solid: 'تک‌رنگ',
     bg_tech_grid: 'شبکه فنی',
@@ -145,6 +160,12 @@ const sign_in_exp = {
     inherit_tenant: 'ارث‌بری پیش‌فرض مستأجر',
   },
   branding_uploads: {
+    top_bar_logo: {
+      title: 'لوگوی نوار بالا',
+      url: 'نشانی لوگوی نوار بالا',
+      url_placeholder: 'https://your.cdn.domain/logo.png',
+      error: 'لوگوی نوار بالا: {{error}}',
+    },
     app_logo: {
       title: 'لوگو برنامه',
       url: 'آدرس لوگو برنامه',

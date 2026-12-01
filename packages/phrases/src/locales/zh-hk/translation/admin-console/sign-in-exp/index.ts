@@ -93,6 +93,20 @@ const sign_in_exp = {
     top_bar_home_url: '返回主頁連結',
     top_bar_home_label: '返回主頁文案',
     top_bar_home_label_placeholder: '返回主頁',
+    top_bar_logo: '頂欄 Logo',
+    top_bar_logo_tip:
+      '顯示在每個頁面的頂欄。留空則使用品牌 Logo。應用程式和組織的品牌設定不會改變頂欄。',
+    top_bar_brand_name: '頂欄品牌名稱',
+    top_bar_brand_name_placeholder: '預設使用品牌名稱',
+    card_text: '登入卡片文字',
+    card_text_tip: '為每種語言設定登入卡片的標題和副標題，未填寫的語言使用預設文案。',
+    card_text_language: '語言',
+    card_sign_in_title: '登入頁標題',
+    card_register_title: '註冊頁標題',
+    card_subtitle: '副標題',
+    card_title_placeholder: '使用預設標題',
+    card_subtitle_placeholder: '預設使用品牌標語',
+    card_text_configured: '已設定：{{languages}}',
     background: '背景樣式',
     bg_solid: '純色',
     bg_tech_grid: '工程網格',
@@ -140,6 +154,12 @@ const sign_in_exp = {
     inherit_tenant: '繼承租戶預設',
   },
   branding_uploads: {
+    top_bar_logo: {
+      title: '頂欄 Logo',
+      url: '頂欄 Logo URL',
+      url_placeholder: 'https://your.cdn.domain/logo.png',
+      error: '頂欄 Logo：{{error}}',
+    },
     app_logo: {
       title: '應用程式標誌',
       url: '應用程式標誌 URL',

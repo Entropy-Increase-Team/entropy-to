@@ -98,6 +98,21 @@ const sign_in_exp = {
     top_bar_home_url: 'URL домашней ссылки',
     top_bar_home_label: 'Текст домашней ссылки',
     top_bar_home_label_placeholder: 'На главную',
+    top_bar_logo: 'Логотип верхней панели',
+    top_bar_logo_tip:
+      'Отображается в верхней панели на каждой странице. Оставьте пустым, чтобы использовать логотип бренда. Брендинг приложений и организаций никогда не меняет верхнюю панель.',
+    top_bar_brand_name: 'Название бренда в верхней панели',
+    top_bar_brand_name_placeholder: 'По умолчанию — название бренда',
+    card_text: 'Текст карточки входа',
+    card_text_tip:
+      'Задайте заголовок и подзаголовок карточки входа для каждого языка. Для языков без текста используется текст по умолчанию.',
+    card_text_language: 'Язык',
+    card_sign_in_title: 'Заголовок страницы входа',
+    card_register_title: 'Заголовок страницы создания аккаунта',
+    card_subtitle: 'Подзаголовок',
+    card_title_placeholder: 'Заголовок по умолчанию',
+    card_subtitle_placeholder: 'По умолчанию — слоган',
+    card_text_configured: 'Настроено: {{languages}}',
     background: 'Стиль фона',
     bg_solid: 'Сплошной',
     bg_tech_grid: 'Инженерная сетка',
@@ -145,6 +160,12 @@ const sign_in_exp = {
     inherit_tenant: 'Наследовать настройки арендатора',
   },
   branding_uploads: {
+    top_bar_logo: {
+      title: 'Логотип верхней панели',
+      url: 'URL логотипа верхней панели',
+      url_placeholder: 'https://your.cdn.domain/logo.png',
+      error: 'Логотип верхней панели: {{error}}',
+    },
     app_logo: {
       title: 'Логотип приложения',
       url: 'URL логотипа приложения',

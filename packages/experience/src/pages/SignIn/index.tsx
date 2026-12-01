@@ -124,7 +124,7 @@ const SignIn = () => {
   }
 
   return (
-    <LandingPageLayout title="description.sign_in_to_your_account">
+    <LandingPageLayout title="description.sign_in_to_your_account" cardTitle="signIn">
       <GoogleOneTap context="signin" />
       <WebAuthnContextProvider>
         <SingleSignOnFormModeContextProvider>
