@@ -40,6 +40,10 @@ const action = {
   done: 'Готово',
   close: 'Закрыть',
   clear: 'Очистить',
+  switch_to_light_theme: 'Переключить на светлую тему',
+  switch_to_dark_theme: 'Переключить на тёмную тему',
+  light_theme: 'Светлая',
+  dark_theme: 'Тёмная',
 };
 
 export default Object.freeze(action);

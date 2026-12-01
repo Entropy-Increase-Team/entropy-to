@@ -40,6 +40,10 @@ const action = {
   done: 'Hotovo',
   close: 'Zavřít',
   clear: 'Vymazat',
+  switch_to_light_theme: 'Přepnout na světlý motiv',
+  switch_to_dark_theme: 'Přepnout na tmavý motiv',
+  light_theme: 'Světlý',
+  dark_theme: 'Tmavý',
 };
 
 export default Object.freeze(action);

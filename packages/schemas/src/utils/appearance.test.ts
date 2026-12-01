@@ -6,7 +6,7 @@ import {
   appearancePresetDefaults,
   buildAppearanceCssVariables,
   buildAppearanceStyleSheet,
-  getAppearanceFontStylesheetUrl,
+  getAppearanceFontStylesheetUrls,
   pickLocalizedText,
   resolveSignInExperienceAppearance,
   resolveTopBarBranding,
@@ -74,17 +74,23 @@ describe('appearance utilities', () => {
     expect(css).toContain('--radius-card: 0px;');
   });
 
-  it('resolves font stylesheet URLs by preset', () => {
-    expect(getAppearanceFontStylesheetUrl({ fontPreset: 'system' })).toBeUndefined();
-    expect(getAppearanceFontStylesheetUrl({ fontPreset: 'noto-sans-sc' })).toContain(
-      'Noto+Sans+SC'
-    );
+  it('resolves self-hosted font stylesheets by preset, never a third-party font CDN', () => {
+    expect(getAppearanceFontStylesheetUrls({ fontPreset: 'system' })).toEqual([]);
+    expect(getAppearanceFontStylesheetUrls({ fontPreset: 'noto-sans-sc' })).toEqual([
+      '/fonts/noto-sans-sc/index.css',
+      '/fonts/jetbrains-mono/index.css',
+    ]);
+    expect(getAppearanceFontStylesheetUrls({ fontPreset: 'inter' })).toEqual([
+      '/fonts/inter/index.css',
+      '/fonts/jetbrains-mono/index.css',
+    ]);
     expect(
-      getAppearanceFontStylesheetUrl({
+      getAppearanceFontStylesheetUrls({
         fontPreset: 'custom',
         customFontStylesheetUrl: 'https://cdn.example.com/font.css',
       })
-    ).toBe('https://cdn.example.com/font.css');
+    ).toEqual(['https://cdn.example.com/font.css']);
+    expect(getAppearanceFontStylesheetUrls({ fontPreset: 'custom' })).toEqual([]);
   });
 });
 

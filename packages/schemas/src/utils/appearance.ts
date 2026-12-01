@@ -135,22 +135,33 @@ export const resolveSignInExperienceAppearance = (
   };
 };
 
-export const getAppearanceFontStylesheetUrl = (
+/**
+ * Fonts served by the sign-in experience itself (from `@fontsource-variable/*`, bundled at build
+ * time under `/fonts`), so the hosted pages never depend on a third-party font CDN.
+ */
+export const selfHostedFontStylesheets = Object.freeze({
+  notoSansSc: '/fonts/noto-sans-sc/index.css',
+  inter: '/fonts/inter/index.css',
+  jetbrainsMono: '/fonts/jetbrains-mono/index.css',
+});
+
+/** The stylesheets to load for the font preset: self-hosted fonts, or the custom stylesheet. */
+export const getAppearanceFontStylesheetUrls = (
   typography: ResolvedAppearance['typography']
-): string | undefined => {
+): string[] => {
   if (typography.fontPreset === 'custom') {
-    return typography.customFontStylesheetUrl;
+    return typography.customFontStylesheetUrl ? [typography.customFontStylesheetUrl] : [];
   }
 
   if (typography.fontPreset === 'noto-sans-sc') {
-    return 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap';
+    return [selfHostedFontStylesheets.notoSansSc, selfHostedFontStylesheets.jetbrainsMono];
   }
 
   if (typography.fontPreset === 'inter') {
-    return 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap';
+    return [selfHostedFontStylesheets.inter, selfHostedFontStylesheets.jetbrainsMono];
   }
 
-  return undefined;
+  return [];
 };
 
 const resolveFontFamily = (typography: ResolvedAppearance['typography']): string => {

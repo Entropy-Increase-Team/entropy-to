@@ -19,9 +19,33 @@ export type TopBarBrand = {
  * experience only (`topBarBranding`); the console preview does not send it, so fall back to
  * resolving it from the appearance and branding being previewed.
  */
-const getTopBarBranding = (experienceSettings: SignInExperienceResponse): TopBarBranding =>
+const getTopBarBranding = (
+  experienceSettings: Pick<SignInExperienceResponse, 'topBarBranding' | 'appearance' | 'branding'>
+): TopBarBranding =>
   experienceSettings.topBarBranding ??
   resolveTopBarBranding(experienceSettings.appearance, experienceSettings.branding);
+
+/** The tenant (platform) logo and brand name for the theme, whether or not a top bar is shown. */
+export const getPlatformBrand = (
+  experienceSettings: Pick<
+    SignInExperienceResponse,
+    'topBarBranding' | 'appearance' | 'branding' | 'color'
+  >,
+  theme: Theme
+): TopBarBrand => {
+  const { logoUrl, darkLogoUrl, brandName } = getTopBarBranding(experienceSettings);
+  const isDark = experienceSettings.color.isDarkModeEnabled && theme === Theme.Dark;
+
+  return {
+    logoUrl: isDark ? (darkLogoUrl ?? logoUrl) : (logoUrl ?? darkLogoUrl),
+    brandName,
+    isAdaptiveLogo:
+      isDark &&
+      Boolean(experienceSettings.branding.adaptiveLogo) &&
+      Boolean(logoUrl) &&
+      !darkLogoUrl,
+  };
+};
 
 /**
  * The logo and brand name the top bar shows, or `undefined` when the top bar is turned off.
@@ -40,16 +64,5 @@ export const resolveTopBarBrand = ({
     return;
   }
 
-  const { logoUrl, darkLogoUrl, brandName } = getTopBarBranding(experienceSettings);
-  const isDark = experienceSettings.color.isDarkModeEnabled && theme === Theme.Dark;
-
-  return {
-    logoUrl: isDark ? (darkLogoUrl ?? logoUrl) : (logoUrl ?? darkLogoUrl),
-    brandName,
-    isAdaptiveLogo:
-      isDark &&
-      Boolean(experienceSettings.branding.adaptiveLogo) &&
-      Boolean(logoUrl) &&
-      !darkLogoUrl,
-  };
+  return getPlatformBrand(experienceSettings, theme);
 };

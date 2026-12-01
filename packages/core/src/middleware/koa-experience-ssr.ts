@@ -2,7 +2,7 @@ import {
   type FullSignInExperience,
   type SsrData,
   buildAppearanceStyleSheet,
-  getAppearanceFontStylesheetUrl,
+  getAppearanceFontStylesheetUrls,
   logtoCookieKey,
   logtoUiCookieGuard,
   resolveSignInExperienceAppearance,
@@ -46,12 +46,14 @@ const buildExperienceHeadTags = (signInExperience: FullSignInExperience): string
     branding,
     hideLogtoBranding
   );
-  const fontStylesheetUrl = getAppearanceFontStylesheetUrl(resolvedAppearance.typography);
+  const fontStylesheetUrls = getAppearanceFontStylesheetUrls(resolvedAppearance.typography);
   const appearanceCss = buildAppearanceStyleSheet(resolvedAppearance, color);
 
   return conditionalArray<string>(
-    fontStylesheetUrl &&
-      `<link rel="stylesheet" href="${escapeHtmlAttributeValue(fontStylesheetUrl)}" data-appearance-font="true">`,
+    ...fontStylesheetUrls.map(
+      (url) =>
+        `<link rel="stylesheet" href="${escapeHtmlAttributeValue(url)}" data-appearance-font="true">`
+    ),
     `<style data-appearance-tokens>${appearanceCss.replaceAll(/<\/(style)/gi, '<\\/$1')}</style>`,
     customCss && `<style data-custom-css>${customCss.replaceAll(/<\/(style)/gi, '<\\/$1')}</style>`
   );

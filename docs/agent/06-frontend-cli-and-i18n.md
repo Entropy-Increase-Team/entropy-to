@@ -52,6 +52,12 @@
 - **前端**：`components/ExperienceTopBar/utils.ts` 的 `resolveTopBarBrand` 优先使用 `topBarBranding`（Console 预览不下发时回退本地解析）；卡片头部若与顶栏 logo/名称相同则不重复显示；`pickLocalizedText` 做语言匹配（精确 → 去区域 → 区域变体，不跨区域）。
 - **Console**：`components/CardTextFields` 为租户/应用/组织三处共用的按语言编辑器，整体读写 `appearance.card.*` 映射（清空即删除该语言）；`normalizeAppearanceForForm` 依据 zod shape 补齐键，并把顶栏 logo 默认设为 `''`（非受控 URL 输入框从 DOM 读到空串）。
 
+### 2.6 字体自托管与个人中心顶栏
+- **字体**：`noto-sans-sc` / `inter` 预设（附带代码字体 JetBrains Mono）使用 `@fontsource-variable/*` 的可变字体，不再请求 Google Fonts。`packages/experience/vite.config.ts` 的 `selfHostedFontsPlugin` 在构建时把 `index.css` 与 `woff2` 输出到 `dist/fonts/<name>/`（开发模式由中间件直接提供），Core 以 `/fonts/...` 对外服务；样式表按 unicode-range 拆分，页面只下载实际用到的字形。
+- **链接注入**：`getAppearanceFontStylesheetUrls`（`@logto/schemas`）返回预设需要的样式表列表；两个 SSR 中间件逐个输出 `<link data-appearance-font>`，客户端 `applyAppearanceToDocument` 按 `href` 去重增删。自定义字体预设仍使用租户填写的样式表 URL。Bring-Your-UI 自定义界面不包含 `/fonts`，会回退到系统字体。
+- **个人中心顶栏**：`packages/account/src/components/PageHeader` 用 `getPlatformBrand`（`ExperienceTopBar/utils.ts`，与登录页顶栏同源，含暗色 logo 与自适应反色规则）显示平台品牌，后接“账户中心”标题；不再读取应用/组织合并后的卡片品牌。
+- **顶栏文案**：主题切换按钮的 `aria-label` / `title` 使用 `phrases-experience` 的 `action.switch_to_{light,dark}_theme` 与 `action.{light,dark}_theme`，新增顶栏文案必须走词条并同步全部语言，禁止在组件内按语言硬编码。
+
 ---
 
 ## 3. 国际化（i18n）双包体系与同步流程

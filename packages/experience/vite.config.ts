@@ -1,10 +1,69 @@
+import { createReadStream, existsSync, readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import react from '@vitejs/plugin-react';
 import browserslistToEsbuild from 'browserslist-to-esbuild';
-import { defineConfig, mergeConfig, type UserConfig } from 'vite';
+import { defineConfig, mergeConfig, type Plugin, type UserConfig } from 'vite';
 import viteCompression from 'vite-plugin-compression';
 import svgr from 'vite-plugin-svgr';
 
 import { defaultConfig, manualChunks } from '../../vite.shared.config';
+
+/**
+ * Fonts of the appearance presets, served by the sign-in experience itself at `/fonts/<name>/`
+ * (`selfHostedFontStylesheets` in `@logto/schemas`) instead of a third-party font CDN. Only the
+ * variable `woff2` files are shipped; the stylesheets split them by unicode range, so a page only
+ * downloads the glyphs it uses.
+ */
+const selfHostedFonts = new Set(['noto-sans-sc', 'inter', 'jetbrains-mono']);
+const selfHostedFontFilePattern = /^(?:index\.css|files\/[\w.-]+\.woff2)$/;
+
+const getFontPackageDirectory = (name: string) =>
+  fileURLToPath(new URL(`node_modules/@fontsource-variable/${name}/`, import.meta.url));
+
+const selfHostedFontsPlugin = (): Plugin => ({
+  name: 'entropy-self-hosted-fonts',
+  configureServer(server) {
+    server.middlewares.use('/fonts', (request, response, next) => {
+      const [name = '', ...rest] =
+        (request.url ?? '').split('?')[0]?.replace(/^\//, '').split('/') ?? [];
+      const relativePath = rest.join('/');
+      const filePath = path.join(getFontPackageDirectory(name), relativePath);
+
+      if (
+        !selfHostedFonts.has(name) ||
+        !selfHostedFontFilePattern.test(relativePath) ||
+        !existsSync(filePath)
+      ) {
+        next();
+        return;
+      }
+
+      response.setHeader('Content-Type', relativePath.endsWith('.css') ? 'text/css' : 'font/woff2');
+      createReadStream(filePath).pipe(response);
+    });
+  },
+  generateBundle() {
+    for (const name of selfHostedFonts) {
+      const directory = getFontPackageDirectory(name);
+      const files = [
+        'index.css',
+        ...readdirSync(path.join(directory, 'files'))
+          .filter((file) => file.endsWith('.woff2'))
+          .map((file) => `files/${file}`),
+      ];
+
+      for (const file of files) {
+        this.emitFile({
+          type: 'asset',
+          fileName: `fonts/${name}/${file}`,
+          source: readFileSync(path.join(directory, file)),
+        });
+      }
+    }
+  },
+});
 
 const buildConfig = (mode: string): UserConfig => ({
   server: {
@@ -23,6 +82,7 @@ const buildConfig = (mode: string): UserConfig => ({
   plugins: [
     react(),
     svgr(),
+    selfHostedFontsPlugin(),
     viteCompression({ disable: mode === 'development' }),
     viteCompression({ disable: mode === 'development', algorithm: 'brotliCompress' }),
   ],

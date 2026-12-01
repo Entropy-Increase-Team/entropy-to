@@ -264,15 +264,15 @@ export const cardWidthPx: Readonly<Record<AppearanceCardWidth, { outer: string; 
 export const fontFamilyByPreset: Readonly<Record<Exclude<AppearanceFontPreset, 'custom'>, string>> =
   Object.freeze({
     'noto-sans-sc':
-      "'Noto Sans SC', 'Source Han Sans SC', 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif",
+      "'Noto Sans SC Variable', 'Noto Sans SC', 'Source Han Sans SC', 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif",
     inter:
-      "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+      "'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
     system:
       "-apple-system, system-ui, 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'PingFang SC', 'Microsoft YaHei', 'Arial', sans-serif",
   });
 
 export const defaultMonoFontFamily =
-  "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+  "'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
 
 export const cardShadowMap: Readonly<
   Record<AppearanceShadow, { light: string; dark: string; darkHighlight: string }>

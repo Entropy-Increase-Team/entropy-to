@@ -40,6 +40,10 @@ const action = {
   done: 'เสร็จสิ้น',
   close: 'ปิด',
   clear: 'ล้าง',
+  switch_to_light_theme: 'สลับเป็นธีมสว่าง',
+  switch_to_dark_theme: 'สลับเป็นธีมมืด',
+  light_theme: 'สว่าง',
+  dark_theme: 'มืด',
 };
 
 export default Object.freeze(action);

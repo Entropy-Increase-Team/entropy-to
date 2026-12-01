@@ -1,5 +1,4 @@
-import { getBrandingLogoUrl } from '@experience/shared/utils/logo';
-import { Theme } from '@logto/schemas';
+import { getPlatformBrand } from '@experience/components/ExperienceTopBar/utils';
 import classNames from 'classnames';
 import { useContext } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -10,38 +9,41 @@ import { layoutClassNames } from '@ac/constants/layout';
 
 import styles from './index.module.scss';
 
+/**
+ * The account center header shows the tenant (platform) brand, the same one as the sign-in top
+ * bar: application and organization branding only style the sign-in card.
+ */
 const PageHeader = () => {
   const { t } = useTranslation();
   const { theme, experienceSettings } = useContext(PageContext);
 
-  const logoUrl =
-    experienceSettings &&
-    getBrandingLogoUrl({
-      theme,
-      branding: experienceSettings.branding,
-      isDarkModeEnabled: experienceSettings.color.isDarkModeEnabled,
-    });
-  const shouldInvertLogo =
-    Boolean(experienceSettings?.branding.adaptiveLogo) &&
-    theme === Theme.Dark &&
-    Boolean(experienceSettings?.branding.logoUrl) &&
-    !experienceSettings?.branding.darkLogoUrl;
-  const brandName = experienceSettings?.branding.brandName?.trim();
+  const { logoUrl, brandName, isAdaptiveLogo } = experienceSettings
+    ? getPlatformBrand(experienceSettings, theme)
+    : { logoUrl: undefined, brandName: undefined, isAdaptiveLogo: false };
+  const title = t('account_center.page.title');
 
   return (
     <header className={classNames(styles.header, layoutClassNames.pageHeader)}>
       <div className={styles.left}>
         {logoUrl && (
+          <img
+            className={classNames(styles.logo, isAdaptiveLogo && 'theme-adaptive-logo')}
+            src={logoUrl}
+            alt={brandName ?? 'logo'}
+          />
+        )}
+        {brandName ? (
           <>
-            <img
-              className={classNames(styles.logo, shouldInvertLogo && 'theme-adaptive-logo')}
-              src={logoUrl}
-              alt={brandName ?? 'logo'}
-            />
+            <span className={styles.brandName}>{brandName}</span>
             <div className={styles.divider} />
+            <span className={styles.pageTitle}>{title}</span>
+          </>
+        ) : (
+          <>
+            {logoUrl && <div className={styles.divider} />}
+            <span className={styles.brandName}>{title}</span>
           </>
         )}
-        <span className={styles.appName}>{brandName ?? t('account_center.page.title')}</span>
       </div>
       <UserMenu />
     </header>
