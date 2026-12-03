@@ -296,6 +296,9 @@ importers:
       react-top-loading-bar:
         specifier: ^2.3.1
         version: 2.3.1(react@18.3.1)
+      sass:
+        specifier: ^1.77.8
+        version: 1.77.8
       stylelint:
         specifier: ^15.0.0
         version: 15.11.0(supports-color@10.0.0)(typescript@5.9.3)
@@ -4163,6 +4166,9 @@ importers:
       remark-gfm:
         specifier: ^4.0.0
         version: 4.0.1(supports-color@10.0.0)
+      sass:
+        specifier: ^1.77.8
+        version: 1.77.8
       stylelint:
         specifier: ^15.0.0
         version: 15.11.0(supports-color@10.0.0)(typescript@5.9.3)
@@ -4632,6 +4638,9 @@ importers:
       react-i18next:
         specifier: ^12.3.1
         version: 12.3.1(i18next@22.4.15(patch_hash=b7956849d1f846fcee2d0ecce3baefdeddbec0d15b2bb2347d816e938ba234fe))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      sass:
+        specifier: ^1.77.8
+        version: 1.77.8
       stylelint:
         specifier: ^15.0.0
         version: 15.11.0(supports-color@10.0.0)(typescript@5.9.3)
@@ -4701,6 +4710,9 @@ importers:
       react-dom:
         specifier: ^18.3.1
         version: 18.3.1(react@18.3.1)
+      sass:
+        specifier: ^1.77.8
+        version: 1.77.8
       stylelint:
         specifier: ^15.0.0
         version: 15.11.0(supports-color@10.0.0)(typescript@5.9.3)
@@ -5008,6 +5020,9 @@ importers:
       react-top-loading-bar:
         specifier: ^2.3.1
         version: 2.3.1(react@18.3.1)
+      sass:
+        specifier: ^1.77.8
+        version: 1.77.8
       stylelint:
         specifier: ^15.0.0
         version: 15.11.0(supports-color@10.0.0)(typescript@5.9.3)
@@ -24245,8 +24260,7 @@ snapshots:
 
   ignore@5.3.1: {}
 
-  immutable@4.3.9:
-    optional: true
+  immutable@4.3.9: {}
 
   import-fresh@3.3.0:
     dependencies:
@@ -28280,7 +28294,6 @@ snapshots:
       chokidar: 3.6.0
       immutable: 4.3.9
       source-map-js: 1.2.2
-    optional: true
 
   sax@1.2.4: {}
 
