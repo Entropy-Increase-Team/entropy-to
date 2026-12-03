@@ -1,4 +1,5 @@
 import { GoogleConnector } from '@logto/connector-kit';
+import { matchesWildcardPattern } from '@logto/core-kit';
 import type {
   CustomClientMetadata,
   ExtraParamsObject,
@@ -21,7 +22,7 @@ import { type AllClientMetadata, type ClientAuthMethod, errors } from 'oidc-prov
 
 import type { EnvSet } from '#src/env-set/index.js';
 
-import { escapeRegExp, getEffectivePort } from './redirect-uri/utils.js';
+import { getEffectivePort } from './redirect-uri/utils.js';
 
 /**
  * Build constant client metadata for an application based on its type and optional flags.
@@ -157,14 +158,7 @@ const matchHostnameLabel = (pattern: string, actual: string) => {
     return pattern === actual;
   }
 
-  const regex = new RegExp(
-    `^${pattern
-      .split('*')
-      .map((part) => escapeRegExp(part))
-      .join('[^.]+')}$`,
-    'i'
-  );
-  return regex.test(actual);
+  return matchesWildcardPattern(pattern, actual, { allowEmptyRuns: false });
 };
 
 const matchHostnamePattern = (patternHostname: string, actualHostname: string) => {
