@@ -79,26 +79,29 @@ ${enableCaptchaReadme}
 const capReadme = `
 # Cap
 
-[Cap](https://capjs.js.org) is an open-source, self-hosted CAPTCHA alternative based on proof-of-work. It has no visual puzzles and doesn't depend on any third-party service, so it works in regions where other CAPTCHA services are unreachable.
+[Cap](https://trycap.dev) is an open-source, self-hosted CAPTCHA that combines HashWX proof-of-work with per-challenge browser instrumentation. It has no visual puzzles and doesn't depend on any third-party service, so it works in regions where other CAPTCHA services are unreachable.
 
 ## Prerequisites
 
-- A [Cap Standalone](https://capjs.js.org/guide/standalone/) instance that is publicly reachable over HTTPS, since both the sign-in page and Logto need to access it.
+- A self-hosted [Cap (\`capd\`)](https://trycap.dev/guide/capd/) instance (Docker image \`tiago2/cap:4\`) that is publicly reachable over HTTPS, since both the sign-in page and Logto need to access it.
+- Only point Logto at a Cap instance you trust and control, since Cap's instrumentation frame runs on the sign-in page's origin.
 
 ## Create a site key
 
-1. Open the dashboard of your Cap Standalone instance and log in with your admin key.
-2. Create a new site key. If you restrict CORS origins, add Logto's endpoint domain, e.g. https://[tenant-id].logto.app
-3. Copy the **Site key** and **Secret key**. The secret key is only shown once.
+1. Open the dashboard of your \`capd\` instance and sign in with your \`ADMIN_KEY\`.
+2. Open the key menu in the sidebar and click **Create site key**.
+3. If you enable **Access > Only allow these websites**, add Logto's endpoint origin, e.g. \`https://[tenant-id].logto.app\`.
+4. Keep **Require a press on the widget** (\`requireInteraction\`) disabled (the default) so submitting the form can solve the widget automatically when the visitor has not clicked it first.
+5. Copy the **Site key** and **Secret key** (starts with \`sk-\`; do not use \`ADMIN_KEY\`). You can view the secret again later under **Settings > Add Cap to your site**.
 
 ## Configure Logto
 
-- **Endpoint**: The URL of your Cap Standalone instance, e.g. https://cap.example.com
+- **Endpoint**: The base URL of your \`capd\` instance without the site key path, e.g. \`https://cap.example.com\`.
 - **Site key** and **Secret key**: The values you copied above.
 
 ## Security note
 
-Cap's instrumentation challenge evaluates scripts in the browser to detect bots. To support it, the sign-in page allows dynamic JavaScript evaluation (\`'unsafe-eval'\` in the Content Security Policy) while Cap is the CAPTCHA provider.
+While Cap is configured and enabled, the sign-in page allows WebAssembly compilation (\`'wasm-unsafe-eval'\`), \`blob:\` solver workers, and connections to your Cap instance origin in its Content Security Policy. \`'unsafe-eval'\` is not required, and the widget and WebAssembly files are served directly from Logto without third-party CDNs.
 
 ${enableCaptchaReadme}
 `;

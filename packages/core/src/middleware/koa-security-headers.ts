@@ -2,7 +2,7 @@ import { type IncomingMessage, type ServerResponse } from 'node:http';
 import { promisify } from 'node:util';
 
 import { CaptchaType, CrossOriginOpenerPolicy, type CustomUiCsp } from '@logto/schemas';
-import { conditional, conditionalArray } from '@silverhand/essentials';
+import { conditional, conditionalArray, trySafe } from '@silverhand/essentials';
 import helmet, { type HelmetOptions } from 'helmet';
 import type { MiddlewareType } from 'koa';
 
@@ -49,6 +49,16 @@ type SecurityHeaderSettings = {
     crossOriginOpenerPolicy?: CrossOriginOpenerPolicy
   ) => HelmetOptions;
 };
+
+const getCapOrigin = (capEndpoint?: string): string | undefined =>
+  trySafe(() => {
+    if (!capEndpoint) {
+      return;
+    }
+
+    const { origin, protocol } = new URL(capEndpoint);
+    return protocol === 'http:' || protocol === 'https:' ? origin : undefined;
+  });
 
 const appendCustomSources = (sources: string[], customSources: string[] = []) => [
   ...new Set([...sources, ...customSources]),
@@ -192,11 +202,11 @@ const createSecurityHeaderSettings = (tenantId: string): SecurityHeaderSettings 
 
   /**
    * @param customUiCsp Extra sources for the Bring your UI assets.
-   * @param capEndpoint The Cap Standalone endpoint if Cap is the configured captcha provider. The
-   * Cap widget calls the instance directly, solves the proof-of-work in `blob:` workers with
-   * WebAssembly, and runs the instance's instrumentation challenge (which evaluates scripts to
-   * fingerprint the browser) in a sandboxed `srcdoc` iframe that inherits this policy. These
-   * sources are only allowed while Cap is configured.
+   * @param capEndpoint The Cap (`capd`) endpoint if Cap is the configured captcha provider. The
+   * Cap widget calls the instance directly, solves proof-of-work in `blob:` workers with
+   * WebAssembly (`'wasm-unsafe-eval'`), and runs the instance's instrumentation challenge in a
+   * sandboxed `srcdoc` iframe (`'unsafe-eval'` is not required). These sources are only allowed
+   * while Cap is configured and enabled.
    * @param isGeetest Whether GeeTest is the configured captcha provider. The GeeTest widget loads
    * its SDK and challenge from GeeTest-owned hosts, so they are only allowed while GeeTest is
    * configured.
@@ -208,7 +218,7 @@ const createSecurityHeaderSettings = (tenantId: string): SecurityHeaderSettings 
     isGeetest?: boolean,
     crossOriginOpenerPolicy: CrossOriginOpenerPolicy = CrossOriginOpenerPolicy.UnsafeNone
   ) => {
-    const capOrigin = capEndpoint && new URL(capEndpoint).origin;
+    const capOrigin = getCapOrigin(capEndpoint);
 
     // @ts-expect-error: helmet typings has lots of {A?: T, B?: never} | {A?: never, B?: T} options definitions. Optional settings type can not inferred correctly.
     const settings: HelmetOptions = {
@@ -230,7 +240,7 @@ const createSecurityHeaderSettings = (tenantId: string): SecurityHeaderSettings 
           scriptSrc: appendCustomSources(
             [
               ...experienceScriptSource,
-              ...conditionalArray(capOrigin && ["'wasm-unsafe-eval'", "'unsafe-eval'"]),
+              ...conditionalArray(capOrigin && "'wasm-unsafe-eval'"),
               ...conditionalArray(isGeetest && geetestScriptSources),
             ],
             customUiCsp.scriptSrc

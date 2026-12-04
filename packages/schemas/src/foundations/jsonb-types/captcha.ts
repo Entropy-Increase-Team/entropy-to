@@ -34,13 +34,13 @@ export const recaptchaEnterpriseConfigGuard = z.object({
 export type RecaptchaEnterpriseConfig = z.infer<typeof recaptchaEnterpriseConfigGuard>;
 
 /**
- * Config of a self-hosted Cap Standalone instance.
+ * Config of a self-hosted Cap (`capd`) instance.
  *
- * @see https://capjs.js.org/guide/standalone/
+ * @see https://trycap.dev/guide/capd/
  */
 export const capConfigGuard = z.object({
   type: z.literal(CaptchaType.Cap),
-  /** The public base URL of the Cap Standalone instance, e.g. `https://cap.example.com`. */
+  /** The public base URL of the Cap (`capd`) instance, e.g. `https://cap.example.com`. */
   endpoint: z
     .string()
     .url()

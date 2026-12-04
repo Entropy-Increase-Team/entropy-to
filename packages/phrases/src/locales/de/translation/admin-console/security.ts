@@ -39,7 +39,7 @@ const security = {
     cap: {
       name: 'Cap',
       description:
-        'Open-Source-CAPTCHA mit Proof-of-Work zum Selbsthosten, ohne visuelle Rätsel oder Drittanbieterdienste – ideal für Regionen, in denen andere CAPTCHA-Dienste nicht erreichbar sind.',
+        'Open-Source-CAPTCHA zum Selbsthosten, das Proof-of-Work und Browser-Instrumentierung kombiniert – ohne visuelle Rätsel oder Drittanbieterdienste, ideal für Regionen, in denen andere CAPTCHA-Dienste nicht erreichbar sind.',
     },
     geetest: {
       name: 'GeeTest',

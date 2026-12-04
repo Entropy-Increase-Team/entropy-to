@@ -39,7 +39,7 @@ const security = {
     cap: {
       name: 'Cap',
       description:
-        'CAPTCHA de código abierto y autoalojado basado en prueba de trabajo, sin acertijos visuales ni servicios de terceros, ideal para regiones donde otros servicios de CAPTCHA no son accesibles.',
+        'CAPTCHA de código abierto y autoalojado que combina prueba de trabajo e instrumentación del navegador, sin acertijos visuales ni servicios de terceros, ideal para regiones donde otros servicios de CAPTCHA no son accesibles.',
     },
     geetest: {
       name: 'GeeTest',

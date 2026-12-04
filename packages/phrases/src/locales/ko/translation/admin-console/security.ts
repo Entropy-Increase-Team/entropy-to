@@ -39,7 +39,7 @@ const security = {
     cap: {
       name: 'Cap',
       description:
-        '시각적 퍼즐이나 타사 서비스 없이 작업 증명을 사용하는 오픈 소스 자체 호스팅 CAPTCHA로, 다른 CAPTCHA 서비스에 접근할 수 없는 지역에 적합합니다.',
+        '작업 증명과 브라우저 계측을 결합한 오픈 소스 자체 호스팅 CAPTCHA로, 시각적 퍼즐이나 타사 서비스가 없으며 다른 CAPTCHA 서비스에 접근할 수 없는 지역에 적합합니다.',
     },
     geetest: {
       name: 'GeeTest',

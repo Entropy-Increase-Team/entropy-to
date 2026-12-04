@@ -20,6 +20,11 @@ type CapWidgetAttributes = React.DetailedHTMLProps<
   class?: string;
   'data-cap-api-endpoint': string;
   'data-cap-lang'?: string;
+  'data-cap-worker-count'?: string;
+  'data-cap-hidden-field-name'?: string;
+  'data-cap-troubleshooting-url'?: string;
+  'data-cap-disable-haptics'?: boolean | '';
+  required?: boolean | '';
 };
 
 declare global {
@@ -53,6 +58,11 @@ declare global {
   interface Window {
     logtoNativeSdk: LogtoNativeSdkInfo | undefined;
     logtoSsr: LogtoSsr;
+
+    // Cap widget page-wide options not yet declared in `cap-widget/cap.d.ts`
+    CAP_LANG?: string;
+    CAP_DISABLE_HAPTICS?: boolean;
+    CAP_DISABLE_WIDGET_REF?: boolean;
 
     // Captcha providers
     grecaptcha?: {

@@ -17,7 +17,7 @@ export class CaptchaProviderQueries extends SchemaQueries<
   CaptchaProvider
 > {
   /**
-   * The Cap Standalone endpoint of the current captcha provider, or `null` if the provider is not
+   * The Cap (`capd`) endpoint of the current captcha provider, or `null` if the provider is not
    * Cap. It is public data (the experience app needs it to reach the instance), so it's safe to
    * cache and is used to build the experience CSP on every page request.
    */

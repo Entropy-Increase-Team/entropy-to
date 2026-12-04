@@ -84,6 +84,65 @@ describe('CaptchaValidator - Cap', () => {
     expect(append).toHaveBeenCalledWith({ success: true, errorMessage: undefined });
   });
 
+  it('records optional Cap v4 risk and behavior signals in the audit log', async () => {
+    ssrfProtectedFetch.mockResolvedValueOnce(
+      Response.json({
+        success: true,
+        riskFlags: ['csp_eval_blocked'],
+        behavior: {
+          score: 0.12,
+          verdict: 'ok',
+          agent: { name: 'example-agent', confidence: 'low', verified: false },
+        },
+        rules: ['rule_1'],
+      })
+    );
+    const { log, append } = createLog();
+
+    await expect(new CaptchaValidator(capProvider, log).verifyCaptcha('token')).resolves.toBe(true);
+    expect(append).toHaveBeenCalledWith({
+      success: true,
+      errorMessage: undefined,
+      riskFlags: ['csp_eval_blocked'],
+      behavior: {
+        score: 0.12,
+        verdict: 'ok',
+        agent: { name: 'example-agent', confidence: 'low', verified: false },
+      },
+      rules: ['rule_1'],
+    });
+  });
+
+  it('still accepts valid Cap responses when optional telemetry fields are null or have unexpected shapes', async () => {
+    ssrfProtectedFetch.mockResolvedValueOnce(
+      Response.json({
+        success: true,
+        error: null,
+        riskFlags: null,
+        behavior: { score: 0.2, verdict: 'ok', agent: null },
+        rules: { unexpected: true },
+      })
+    );
+    const { log, append } = createLog();
+
+    await expect(new CaptchaValidator(capProvider, log).verifyCaptcha('token')).resolves.toBe(true);
+    expect(append).toHaveBeenCalledWith({
+      success: true,
+      errorMessage: undefined,
+    });
+  });
+
+  it('rejects empty tokens without calling the Cap instance', async () => {
+    const { log, append } = createLog();
+
+    await expect(new CaptchaValidator(capProvider, log).verifyCaptcha('   ')).resolves.toBe(false);
+    expect(ssrfProtectedFetch).not.toHaveBeenCalled();
+    expect(append).toHaveBeenCalledWith({
+      success: false,
+      errorMessage: 'Empty captcha token',
+    });
+  });
+
   it('returns false with the Cap error when the token is rejected', async () => {
     ssrfProtectedFetch.mockResolvedValueOnce(
       Response.json({ success: false, error: 'Token not found' }, { status: 404 })
@@ -94,6 +153,16 @@ describe('CaptchaValidator - Cap', () => {
       false
     );
     expect(append).toHaveBeenCalledWith({ success: false, errorMessage: 'Token not found' });
+  });
+
+  it('fails closed on non-2xx responses even if the body reports success', async () => {
+    ssrfProtectedFetch.mockResolvedValueOnce(Response.json({ success: true }, { status: 500 }));
+    const { log, append } = createLog();
+
+    await expect(new CaptchaValidator(capProvider, log).verifyCaptcha('token')).resolves.toBe(
+      false
+    );
+    expect(append).toHaveBeenCalledWith({ success: false, errorMessage: 'HTTP 500' });
   });
 
   it('returns false when the Cap instance is unreachable', async () => {

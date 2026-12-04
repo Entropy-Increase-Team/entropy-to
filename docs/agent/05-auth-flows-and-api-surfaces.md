@@ -47,7 +47,7 @@
 
 ### 2.3 五阶段提交门禁链 (`POST /api/experience/submit`)
 提交登录/注册时，`ExperienceInteraction.submit()` 按严格顺序执行校验与落库：
-1. **人机验证 (`guardCaptcha`)**：支持 Turnstile、reCAPTCHA Enterprise、GeeTest v4、Cap WASM、Friendly Captcha。
+1. **人机验证 (`guardCaptcha`)**：支持 Turnstile、reCAPTCHA Enterprise、GeeTest v4、Cap（HashWX + 浏览器 Instrumentation）、Friendly Captcha。
 2. **首因素与目标 ACR 可达性校验 (`guardFirstFactor` + `guardUnreachableRequestedAcr`)**。
 3. **登录态 MFA 核验 (`guardMfaVerificationStatus`)**：
    - `EnterpriseSso` 与 `SignInPasskey` 默认豁免二因素（除非客户端显式要求 `urn:logto:acr:mfa`）。

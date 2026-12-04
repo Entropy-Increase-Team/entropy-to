@@ -131,7 +131,7 @@ describe('koaSecurityHeaders() middleware — experience CSP', () => {
     expect(imageSource).toContain('http://127.0.0.1:9000');
   });
 
-  it('allows the Cap Standalone instance when Cap is the captcha provider', async () => {
+  it('allows the Cap instance when Cap is the captcha provider', async () => {
     const run = koaExperienceSecurityHeaders(
       'default',
       createQueries({ capEndpoint: 'https://cap.example.com/base/' })
@@ -143,9 +143,43 @@ describe('koaSecurityHeaders() middleware — experience CSP', () => {
     expect(getCspDirective(ctx, 'connect-src')).toContain('https://cap.example.com');
     expect(getCspDirective(ctx, 'connect-src')).not.toContain('https://cap.example.com/base');
     expect(getCspDirective(ctx, 'script-src')).toContain("'wasm-unsafe-eval'");
-    expect(getCspDirective(ctx, 'script-src')).toContain("'unsafe-eval'");
     expect(getCspDirective(ctx, 'worker-src')).toBe("worker-src 'self' blob:");
   });
+
+  it('does not add unsafe-eval for Cap in production', async () => {
+    const previousNodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+
+    try {
+      const run = koaExperienceSecurityHeaders(
+        'default',
+        createQueries({ capEndpoint: 'https://cap.example.com' })
+      );
+      const ctx = createMockContext({ method: 'GET', url: '/sign-in' });
+
+      await run(ctx, koaNoop);
+
+      expect(getCspDirective(ctx, 'script-src')).toContain("'wasm-unsafe-eval'");
+      expect(getCspDirective(ctx, 'script-src')).not.toContain("'unsafe-eval'");
+      expect(getCspDirective(ctx, 'worker-src')).toBe("worker-src 'self' blob:");
+    } finally {
+      process.env.NODE_ENV = previousNodeEnv;
+    }
+  });
+
+  it.each(['not-a-valid-url', 'data:text/html,cap', 'ftp://cap.example.com'])(
+    'ignores malformed or non-HTTP(S) Cap endpoint %s without relaxing CSP',
+    async (capEndpoint) => {
+      const run = koaExperienceSecurityHeaders('default', createQueries({ capEndpoint }));
+      const ctx = createMockContext({ method: 'GET', url: '/sign-in' });
+
+      await run(ctx, koaNoop);
+
+      expect(getCspDirective(ctx, 'connect-src')).not.toContain('null');
+      expect(getCspDirective(ctx, 'script-src')).not.toContain("'wasm-unsafe-eval'");
+      expect(getCspDirective(ctx, 'worker-src')).toBeUndefined();
+    }
+  );
 
   it('keeps Custom UI CSP sources along with the Cap sources', async () => {
     const run = koaExperienceSecurityHeaders(

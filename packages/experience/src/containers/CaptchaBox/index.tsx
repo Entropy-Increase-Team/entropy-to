@@ -43,15 +43,17 @@ const CaptchaBox = () => {
   }
 
   if (captchaConfig.type === CaptchaType.Cap && captchaConfig.endpoint) {
+    const capApiEndpoint = `${captchaConfig.endpoint.replace(/\/+$/, '')}/${encodeURIComponent(
+      captchaConfig.siteKey
+    )}/`;
+
     return (
       <div ref={widgetRef} className={styles.captchaBox}>
         <cap-widget
-          // Re-create the widget when the language changes, since the widget resolves its labels once
-          key={i18n.language}
+          // Re-create the widget when the language or endpoint changes, since the widget resolves labels once
+          key={`${i18n.language}:${capApiEndpoint}`}
           class={styles.capWidget}
-          data-cap-api-endpoint={`${captchaConfig.endpoint.replace(/\/+$/, '')}/${encodeURIComponent(
-            captchaConfig.siteKey
-          )}/`}
+          data-cap-api-endpoint={capApiEndpoint}
           data-cap-lang={i18n.language}
         />
       </div>

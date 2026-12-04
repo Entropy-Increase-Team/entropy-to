@@ -34,7 +34,14 @@ const CaptchaContextProvider = ({ children }: Props) => {
     }
 
     if (captchaConfig.type === CaptchaType.Cap) {
-      void loadCapWidget();
+      // Load ahead of the first submission; failures surface when the CAPTCHA is executed
+      void (async () => {
+        try {
+          await loadCapWidget();
+        } catch {
+          // The error is surfaced when the user submits and `executeCaptcha` rejects
+        }
+      })();
       return;
     }
 

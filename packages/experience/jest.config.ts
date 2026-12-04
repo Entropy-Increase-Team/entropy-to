@@ -29,6 +29,8 @@ const config: Config.InitialOptions = {
     '\\.module\\.(css|sass|scss)$': 'identity-obj-proxy',
     // Stub plain stylesheet imports (e.g. third-party CSS like react-easy-crop).
     '\\.(css|sass|scss)$': 'identity-obj-proxy',
+    // Stub Vite `?url` asset imports (e.g. self-hosted Cap WASM and pako fallback).
+    '\\.(wasm|js)\\?url$': '<rootDir>/src/__mocks__/asset-url.ts',
     '^@/([^?]*)(\\?.*)?$': '<rootDir>/src/$1',
     '^@logto/shared/(.*)$': '<rootDir>/../shared/lib/$1',
   },

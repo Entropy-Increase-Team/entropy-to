@@ -1,20 +1,29 @@
 @use '@/shared/scss/underscore' as _;
 
 .captchaBox {
+  width: 100%;
+  max-width: 100%;
   margin-bottom: _.unit(2);
 }
 
 .capWidget {
   --cap-widget-width: 100%;
-  --cap-background: var(--color-bg-layer-1);
-  --cap-border-color: var(--color-line-border);
-  --cap-border-radius: var(--radius);
+  --cap-background: var(--color-bg-float);
+  --cap-border-color: var(--color-line-input);
+  /* Clamp pill radius (9999px) like InputField so Cap's credits/troubleshoot links are never clipped. */
+  --cap-border-radius: min(var(--radius), 14px);
   --cap-color: var(--color-type-primary);
   --cap-font: inherit;
-  --cap-checkbox-border: 1px solid var(--color-line-border);
-  --cap-checkbox-background: var(--color-bg-layer-1);
+  --cap-checkbox-border: 1px solid var(--color-line-border-strong);
+  --cap-checkbox-background: var(--color-surface-subtle);
   --cap-spinner-color: var(--color-brand-default);
   --cap-spinner-background-color: var(--color-line-divider);
-  --cap-focus-ring: var(--color-brand-default);
-  display: block;
+  --cap-focus-ring: var(--color-ring, var(--color-brand-default));
+  --cap-invalid-border-color: var(--color-danger-default);
+  --cap-invalid-ring-color: var(--color-overlay-danger-focused);
+  --cap-troubleshoot-color: var(--color-type-link);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
 }

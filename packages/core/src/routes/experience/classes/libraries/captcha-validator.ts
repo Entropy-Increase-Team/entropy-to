@@ -11,6 +11,7 @@ import {
   type RecaptchaEnterpriseConfig,
   type TurnstileConfig,
 } from '@logto/schemas';
+import { conditional } from '@silverhand/essentials';
 import ky from 'ky';
 import { z } from 'zod';
 
@@ -29,6 +30,30 @@ const geetestValidateGuard = z.object({
   captcha_output: z.string(),
   pass_token: z.string(),
   gen_time: z.string(),
+});
+
+const capSiteverifyBaseGuard = z.object({
+  success: z.boolean(),
+  error: z.string().nullish(),
+});
+
+const capAgentGuard = z.object({
+  name: z.string(),
+  confidence: z.string().nullish(),
+  verified: z.boolean().nullish(),
+});
+
+const capSiteverifyTelemetryGuard = z.object({
+  riskFlags: z.array(z.string()).nullish(),
+  behavior: z
+    .object({
+      score: z.number().nullish(),
+      verdict: z.string().nullish(),
+      agent: capAgentGuard.nullish(),
+    })
+    .nullish(),
+  agent: capAgentGuard.nullish(),
+  rules: z.array(z.string()).nullish(),
 });
 
 function isRecaptchaEnterprise(
@@ -196,47 +221,50 @@ export class CaptchaValidator {
   }
 
   /**
-   * Verify the token against the tenant's self-hosted Cap Standalone instance.
+   * Verify the token against the tenant's self-hosted Cap (`capd`) instance.
    *
-   * @see https://capjs.js.org/guide/standalone/#server-side
+   * @see https://trycap.dev/guide/capd/
    */
   private async verifyCap(config: CapConfig, captchaToken: string) {
+    if (!captchaToken.trim()) {
+      this.log.append({ success: false, errorMessage: 'Empty captcha token' });
+      return false;
+    }
+
     try {
       const url = `${config.endpoint.replace(/\/+$/, '')}/${encodeURIComponent(
         config.siteKey
       )}/siteverify`;
 
-      const result = await ky
-        .post(url, {
-          json: { secret: config.secretKey, response: captchaToken },
-          // Cap responds with a 4xx status and an error message for invalid or expired tokens.
-          throwHttpErrors: false,
-          retry: 0,
-          timeout: 10_000,
-          // The endpoint is tenant-supplied; keep the request off the deployment's private network.
-          fetch: ssrfProtectedFetch,
-        })
-        .json();
-
-      const responseGuard = z.object({
-        success: z.boolean(),
-        error: z.string().optional(),
+      const httpResponse = await ky.post(url, {
+        json: { secret: config.secretKey, response: captchaToken },
+        // Cap responds with a 4xx status and an error message for invalid or expired tokens.
+        throwHttpErrors: false,
+        retry: 0,
+        timeout: 10_000,
+        // The endpoint is tenant-supplied; keep the request off the deployment's private network.
+        fetch: ssrfProtectedFetch,
       });
 
-      const response = responseGuard.parse(result);
+      const rawResult: unknown = await httpResponse.json();
+      const response = capSiteverifyBaseGuard.parse(rawResult);
+      const telemetryResult = capSiteverifyTelemetryGuard.safeParse(rawResult);
+      const telemetry = telemetryResult.success ? telemetryResult.data : undefined;
+      const success = httpResponse.ok && response.success;
 
       this.log.append({
-        success: response.success,
-        errorMessage: response.error,
+        success,
+        errorMessage:
+          response.error ?? conditional(!httpResponse.ok && `HTTP ${httpResponse.status}`),
+        ...conditional(telemetry?.riskFlags && { riskFlags: telemetry.riskFlags }),
+        ...conditional(telemetry?.behavior && { behavior: telemetry.behavior }),
+        ...conditional(telemetry?.agent && { agent: telemetry.agent }),
+        ...conditional(telemetry?.rules && { rules: telemetry.rules }),
       });
 
-      return response.success;
+      return success;
     } catch {
-      this.log.append({
-        success: false,
-        errorMessage: 'Failed to get the result from Cap',
-      });
-
+      this.log.append({ success: false, errorMessage: 'Failed to get the result from Cap' });
       return false;
     }
   }

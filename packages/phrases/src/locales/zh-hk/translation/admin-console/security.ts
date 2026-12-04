@@ -37,7 +37,7 @@ const security = {
     cap: {
       name: 'Cap',
       description:
-        '開源、可自行託管的工作量證明 CAPTCHA，無需視覺謎題或第三方服務，適合無法存取其他 CAPTCHA 服務的地區。',
+        '開源、可自行託管的 CAPTCHA，結合工作量證明與瀏覽器檢測，無需視覺謎題或第三方服務，適合無法存取其他 CAPTCHA 服務的地區。',
     },
     geetest: {
       name: 'GeeTest',
