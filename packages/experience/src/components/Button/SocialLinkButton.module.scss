@@ -2,7 +2,9 @@
 
 .socialButton {
   justify-content: normal;
-  padding: 0 _.unit(4);
+  height: auto;
+  min-height: 44px;
+  padding: _.unit(1) _.unit(4);
 }
 
 .icon {
@@ -25,7 +27,6 @@
   flex: 1;
   overflow: hidden;
   @include _.flex-row;
-  height: 100%;
 
   &.withLeadingIcon {
     margin-inline-start: _.unit(-6);
@@ -33,7 +34,6 @@
 
   span {
     @include _.multi-line-ellipsis(2);
-    line-height: _.unit(5);
   }
 
   .placeHolder {
@@ -43,11 +43,5 @@
 
   &.withLeadingIcon .placeHolder:first-child {
     min-width: _.unit(10);
-  }
-}
-
-:global(body.desktop) {
-  .name span {
-    line-height: _.unit(4);
   }
 }
