@@ -44,7 +44,7 @@
         ],
         "responses": {
           "400": {
-            "description": "Returned when `start_time` or `end_time` is not a finite number, or when `start_time > end_time`."
+            "description": "Returned when `start_time` or `end_time` is not a finite number or falls outside the range of timestamps PostgreSQL can store, or when `start_time > end_time`."
           },
           "200": {
             "description": "An array of logs that match the given query. Sensitive values in `payload`, including secrets, tokens, passwords, MFA backup codes, and SAML callback assertions, are masked as `******`. Script and environment variable fields are omitted.",
