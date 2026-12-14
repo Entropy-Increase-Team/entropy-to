@@ -181,3 +181,27 @@ describe('getUserInfo', () => {
     expect(refreshed?.access_token).toBe('new_access_token');
   });
 });
+
+describe('getAccessTokenByRefreshToken', () => {
+  afterEach(() => {
+    nock.cleanAll();
+  });
+
+  it.each([undefined, 'client_secret_basic'])(
+    'reports a rejected refresh grant without provider details (auth method: %s)',
+    async (tokenEndpointAuthMethod) => {
+      const { origin, pathname } = new URL(mockConfig.tokenEndpoint);
+      const endpoint = nock(origin)
+        .post(pathname)
+        .reply(403, { error: 'invalid_grant', error_description: 'sensitive provider detail' });
+      const connector = await createConnector({
+        getConfig: vi.fn().mockResolvedValue({ ...mockConfig, tokenEndpointAuthMethod }),
+      });
+
+      await expect(connector.getAccessTokenByRefreshToken?.('revoked-token')).rejects.toStrictEqual(
+        new ConnectorError(ConnectorErrorCodes.AuthorizationFailed)
+      );
+      endpoint.done();
+    }
+  );
+});
