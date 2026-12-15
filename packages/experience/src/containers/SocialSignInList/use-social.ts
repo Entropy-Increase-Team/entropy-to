@@ -22,7 +22,7 @@ import { stepUpRoutes } from '@/constants/step-up';
 import useAbortDirectSignIn from '@/hooks/use-abort-direct-sign-in';
 import useApi from '@/hooks/use-api';
 import useErrorHandler from '@/hooks/use-error-handler';
-import useGlobalRedirectTo from '@/hooks/use-global-redirect-to';
+import useExternalRedirect from '@/hooks/use-external-redirect';
 import useNavigateWithPreservedSearchParams from '@/hooks/use-navigate-with-preserved-search-params';
 import useStepUpContext from '@/hooks/use-step-up-context';
 import { usePureStepUpErrorHandler } from '@/hooks/use-step-up-error-handler';
@@ -36,6 +36,7 @@ import {
   storeState,
   buildSocialLandingUri,
   removeCallbackLinkFromStorage,
+  isAppleConnector,
 } from '@/utils/social-connectors';
 import { storeRedirectContext } from '@/utils/social-redirect-fallback-context';
 import {
@@ -81,10 +82,7 @@ const useSocial = () => {
   const { termsValidation, agreeToTermsPolicy } = useTerms();
   const { setVerificationId } = useContext(UserInteractionContext);
 
-  const redirectTo = useGlobalRedirectTo({
-    shouldClearInteractionContextSession: false,
-    isReplace: false,
-  });
+  const redirectTo = useExternalRedirect();
 
   const selectWallet = useCallback(
     async (wallets: EvmWallet[]) => {
@@ -309,7 +307,11 @@ const useSocial = () => {
 
       // Invoke web social sign-in flow (clear any stale native callback deep link first)
       removeCallbackLinkFromStorage(connectorId);
-      await redirectTo(authorizationUri);
+      // WebKit can dismiss the native Apple sheet without navigating or firing pageshow.
+      // Use GestureEvent as a WebKit hint so slow redirects elsewhere stay locked.
+      await redirectTo(authorizationUri, {
+        resetTimeout: isAppleConnector(target) && 'GestureEvent' in window ? 3000 : undefined,
+      });
     },
     [
       abortDirectSignIn,
