@@ -8,6 +8,7 @@ import { consoleLog, oraPromise } from '../../../utils.js';
 import { getLatestAlterationTimestamp } from '../alteration/index.js';
 import { getAlterationDirectory } from '../alteration/utils.js';
 
+import { wrapCreateRolePermissionError } from './error.js';
 import { disableAdminPwnedPasswordCheckDescription } from './options.js';
 import { createTables, seedCloud, seedTables, seedTest } from './tables.js';
 
@@ -32,35 +33,39 @@ export const seedByPool = async (
   const database = await getDatabaseName(pool, true);
   await assertNoExistingTenantRoles(pool, database);
 
-  await pool.transaction(async (connection) => {
-    // Check alteration scripts available in order to insert correct timestamp
-    const latestTimestamp = await getLatestAlterationTimestamp();
+  try {
+    await pool.transaction(async (connection) => {
+      // Check alteration scripts available in order to insert correct timestamp
+      const latestTimestamp = await getLatestAlterationTimestamp();
 
-    if (latestTimestamp < 1) {
-      throw new Error(
-        `No alteration script found when seeding the database.\n` +
-          `Please check \`${getAlterationDirectory()}\` to see if there are alteration scripts available.\n`
-      );
-    }
+      if (latestTimestamp < 1) {
+        throw new Error(
+          `No alteration script found when seeding the database.\n` +
+            `Please check \`${getAlterationDirectory()}\` to see if there are alteration scripts available.\n`
+        );
+      }
 
-    const tableInfo = await oraPromise(createTables(connection, encryptBaseRole), {
-      text: 'Create tables',
+      const tableInfo = await oraPromise(createTables(connection, encryptBaseRole), {
+        text: 'Create tables',
+      });
+
+      if (tableInfo.hasBaseRolePassword) {
+        consoleLog.info('Generated encrypted password for base database role.');
+      }
+
+      await seedTables(connection, latestTimestamp, cloud, { disablePwnedPasswordCheck });
+
+      if (cloud) {
+        await seedCloud(connection);
+      }
+
+      if (test) {
+        await seedTest(connection);
+      }
     });
-
-    if (tableInfo.hasBaseRolePassword) {
-      consoleLog.info('Generated encrypted password for base database role.');
-    }
-
-    await seedTables(connection, latestTimestamp, cloud, { disablePwnedPasswordCheck });
-
-    if (cloud) {
-      await seedCloud(connection);
-    }
-
-    if (test) {
-      await seedTest(connection);
-    }
-  });
+  } catch (error: unknown) {
+    throw wrapCreateRolePermissionError(error, database);
+  }
 };
 
 const seedLegacyTestData = async (pool: DatabasePool) => {
