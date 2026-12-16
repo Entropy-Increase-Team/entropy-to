@@ -14,12 +14,18 @@ import useSingleSignOn from './use-single-sign-on';
 
 const mockHandleError = jest.fn();
 const mockRedirectTo = jest.fn();
+const mockExternalRedirect = jest.fn();
 
 jest.mock('@/apis/experience', () => ({
   initInteraction: jest.fn(),
   getSsoAuthorizationUrl: jest.fn(),
   getDirectSignIn: jest.fn(),
   abortInteraction: jest.fn(),
+}));
+
+jest.mock('@/hooks/use-external-redirect', () => ({
+  __esModule: true,
+  default: () => mockExternalRedirect,
 }));
 
 jest.mock('@/hooks/use-global-redirect-to', () => ({
@@ -103,6 +109,7 @@ describe('useSingleSignOn', () => {
     });
 
     expect(sessionStorage.getItem('social_callback_data:connector-id')).toBeNull();
-    expect(mockRedirectTo).toHaveBeenCalledWith('https://idp.example.com/authorize');
+    expect(mockExternalRedirect).toHaveBeenCalledWith('https://idp.example.com/authorize');
+    expect(mockRedirectTo).not.toHaveBeenCalled();
   });
 });
