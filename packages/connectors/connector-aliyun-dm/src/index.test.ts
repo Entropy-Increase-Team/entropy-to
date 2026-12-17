@@ -142,4 +142,45 @@ describe('sendMessage()', () => {
     expect(parameters).toEqual(expect.objectContaining({ ReplyToAddress: 'false' }));
     expect(parameters).not.toHaveProperty('ReplyAddress');
   });
+
+  it('should fall back to the configured fromAlias when sendFrom renders to empty or whitespace', async () => {
+    const connector = await createConnector({
+      getConfig: vi.fn().mockResolvedValue({
+        ...mockedConfigWithAllRequiredTemplates,
+        fromAlias: 'Default Alias',
+      }),
+      getI18nEmailTemplate: vi.fn().mockResolvedValue({
+        ...mockGenericI18nEmailTemplate,
+        sendFrom: '  {{application.name}}  ',
+      }),
+    });
+    await connector.sendMessage({
+      to: 'to@email.com',
+      type: TemplateType.Generic,
+      payload: { code: '1234', application: {} },
+    });
+    expect(singleSendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        FromAlias: 'Default Alias',
+      }),
+      expect.anything()
+    );
+  });
+
+  it('should send a text/plain i18n email template as TextBody', async () => {
+    const connector = await createConnector({
+      getConfig,
+      getI18nEmailTemplate: vi
+        .fn()
+        .mockResolvedValue({ ...mockGenericI18nEmailTemplate, contentType: 'text/plain' }),
+    });
+    await connector.sendMessage({
+      to: 'to@email.com',
+      type: TemplateType.Generic,
+      payload: { code: '1234', applicationName: 'bar' },
+    });
+    const [parameters] = singleSendMail.mock.calls[0] as unknown as [Record<string, unknown>];
+    expect(parameters).toHaveProperty('TextBody', expect.any(String));
+    expect(parameters).not.toHaveProperty('HtmlBody');
+  });
 });

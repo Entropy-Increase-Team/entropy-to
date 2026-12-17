@@ -33,7 +33,7 @@ function ResourceItem({ resource, selectedScopes, onSelectResource, onSelectScop
       <div className={styles.title}>
         <Checkbox
           className={styles.checkbox}
-          checked={selectedScopesCount === totalScopesCount}
+          checked={totalScopesCount > 0 && selectedScopesCount === totalScopesCount}
           indeterminate={selectedScopesCount > 0 && selectedScopesCount < totalScopesCount}
           onChange={() => {
             onSelectResource(resource);

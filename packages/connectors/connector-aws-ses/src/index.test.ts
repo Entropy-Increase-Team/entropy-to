@@ -296,20 +296,41 @@ describe('sendMessage()', () => {
     });
   });
 
-  it('should fall back to the configured address when sendFrom has no valid address', async () => {
+  it.each(['Foo <not-an-email>', 'support@{{domain}}', '  {{application.name}}  '])(
+    'should fall back to the configured address when sendFrom %j renders empty or has no valid address',
+    async (sendFrom) => {
+      const connector = await createConnector({
+        getConfig,
+        getI18nEmailTemplate: vi
+          .fn()
+          .mockResolvedValue({ ...mockGenericI18nEmailTemplate, sendFrom }),
+      });
+      await connector.sendMessage({
+        to: 'to@email.com',
+        type: TemplateType.Generic,
+        payload: { code: '1234', application: {} },
+      });
+      expect(vi.mocked(SESv2Client.prototype.send).mock.lastCall?.[0]).toMatchObject({
+        input: { FromEmailAddress: mockedConfig.emailAddress },
+      });
+    }
+  );
+
+  it('should send a text/plain i18n email template as the text body', async () => {
     const connector = await createConnector({
       getConfig,
       getI18nEmailTemplate: vi
         .fn()
-        .mockResolvedValue({ ...mockGenericI18nEmailTemplate, sendFrom: 'Foo <not-an-email>' }),
+        .mockResolvedValue({ ...mockGenericI18nEmailTemplate, contentType: 'text/plain' }),
     });
     await connector.sendMessage({
       to: 'to@email.com',
       type: TemplateType.Generic,
       payload: { code: '1234' },
     });
-    expect(vi.mocked(SESv2Client.prototype.send).mock.lastCall?.[0]).toMatchObject({
-      input: { FromEmailAddress: mockedConfig.emailAddress },
-    });
+    expect(vi.mocked(SESv2Client.prototype.send).mock.lastCall?.[0]).toHaveProperty(
+      'input.Content.Simple.Body',
+      { Text: { Data: 'Verification code is 1234', Charset: 'utf8' } }
+    );
   });
 });

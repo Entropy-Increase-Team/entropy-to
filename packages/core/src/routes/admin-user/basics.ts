@@ -21,6 +21,7 @@ import {
   buildAdminUserLogtoConfigResponse,
   buildUpdatedUserLogtoConfig,
 } from '#src/libraries/user-logto-config.js';
+import { isPasswordDigestCostAllowed } from '#src/libraries/user-password-verification.js';
 import {
   buildUserPasswordPayload,
   buildUserPasswordPayloadFromPassword,
@@ -303,6 +304,16 @@ export default function adminUserBasicsRoutes<T extends ManagementApiRouter>(
         parseLegacyPassword(passwordDigest);
       }
 
+      assertThat(
+        !passwordDigest ||
+          !passwordAlgorithm ||
+          isPasswordDigestCostAllowed(passwordAlgorithm, passwordDigest),
+        new RequestError({
+          code: 'request.invalid_input',
+          details: 'The password digest format or cost parameters are not supported.',
+        })
+      );
+
       const id = customId ?? (await generateUserId());
       const passwordPayload = password
         ? buildUserPasswordPayload(await encryptUserPassword(password))
@@ -479,7 +490,12 @@ export default function adminUserBasicsRoutes<T extends ManagementApiRouter>(
         body: { isSuspended },
       } = ctx.guard;
 
-      await findUserById(userId);
+      const { isSuspended: wasSuspended } = await findUserById(userId);
+
+      // Sign out again before lifting the suspension, while the user cannot obtain new tokens.
+      if (wasSuspended && !isSuspended) {
+        await signOutUser(userId);
+      }
 
       const user = await updateUserById(userId, {
         isSuspended,

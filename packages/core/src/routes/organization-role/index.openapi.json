@@ -46,7 +46,7 @@
             "description": "The organization role was created successfully."
           },
           "422": {
-            "description": "The organization role name is already in use."
+            "description": "The organization role name is already in use, one or more scope IDs do not exist, or a Management API scope was included in `resourceScopeIds`."
           }
         }
       }
@@ -102,7 +102,7 @@
     "/api/organization-roles/{id}/scopes": {
       "get": {
         "summary": "Get organization role scopes",
-        "description": "Get organization scopes that are assigned to the specified organization role with optional pagination.",
+        "description": "Get organization scopes that are assigned to the specified organization role with optional pagination. Paginated results are sorted by name.",
         "responses": {
           "200": {
             "description": "A list of organization scopes."
@@ -174,7 +174,7 @@
     "/api/organization-roles/{id}/resource-scopes": {
       "get": {
         "summary": "Get organization role resource scopes",
-        "description": "Get resource scopes that are assigned to the specified organization role with optional pagination.",
+        "description": "Get resource scopes that are assigned to the specified organization role with optional pagination. Paginated results are sorted by name.",
         "responses": {
           "200": {
             "description": "A list of resource scopes."
@@ -202,7 +202,7 @@
             "description": "Resource scopes were assigned successfully."
           },
           "422": {
-            "description": "At least one of the IDs provided is invalid. For example, the resource scope ID does not exist;"
+            "description": "At least one of the IDs provided is invalid (for example, the resource scope ID does not exist) or belongs to the Logto Management API, which cannot be assigned to organization roles."
           }
         }
       },
@@ -227,7 +227,7 @@
             "description": "Resource scopes were replaced successfully."
           },
           "422": {
-            "description": "At least one of the IDs provided is invalid. For example, the resource scope ID does not exist."
+            "description": "At least one of the IDs provided is invalid (for example, the resource scope ID does not exist) or belongs to the Logto Management API, which cannot be assigned to organization roles."
           }
         }
       }
